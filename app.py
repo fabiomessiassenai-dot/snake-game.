@@ -2,60 +2,36 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(page_title="Snake", page_icon="🐍", layout="centered")
-st.markdown("<style>.block-container{padding-top:1.5rem;max-width:680px;}#MainMenu,footer,header{visibility:hidden;}.stApp{background:#202124;}</style>", unsafe_allow_html=True)
+st.markdown("<style>.block-container{padding-top:1rem;max-width:680px;}#MainMenu,footer,header{visibility:hidden;}.stApp{background:#202124;}</style>", unsafe_allow_html=True)
 
 game_html = """<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;user-select:none}
-body{display:flex;justify-content:center;background:transparent;padding:8px}
-.box{width:100%;max-width:540px;border-radius:6px;overflow:hidden;box-shadow:0 8px 25px rgba(0,0,0,.4);background:#578a34}
-.top{display:flex;justify-content:space-between;align-items:center;background:#4a752c;padding:12px 20px;color:#fff;font-size:20px;font-weight:bold}
-.scores{display:flex;gap:20px}
-.wrap{position:relative;padding:14px;background:#578a34;touch-action:none}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Roboto,Arial,sans-serif;user-select:none}
+body{display:flex;justify-content:center;background:transparent;padding:6px}
+.box{width:100%;max-width:560px;border-radius:6px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.45);background:#578a34}
+.top{display:flex;justify-content:space-between;align-items:center;background:#4a752c;height:60px;padding:0 20px;color:#fff}
+.scores{display:flex;gap:24px;font-size:22px;font-weight:500}
+.sb{display:flex;align-items:center;gap:8px}
+.ib{background:none;border:none;color:#fff;cursor:pointer;padding:6px;border-radius:50%;display:flex}
+.ib:hover{background:rgba(255,255,255,.15)}
+.wrap{position:relative;padding:16px 20px 20px;background:#578a34;touch-action:none}
 canvas{display:block;width:100%;height:auto;outline:none}
-.ov{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 .ov.hide{display:none}
-.card{background:#4dc1f9;color:#fff;padding:16px 32px;border-radius:8px;display:flex;gap:28px;font-size:24px;font-weight:bold}
-button{background:#1155cc;color:#fff;border:none;padding:12px 36px;border-radius:8px;font-size:18px;font-weight:bold;cursor:pointer}
-button:hover{background:#1c64e0}
+.card{background:#4dc1f9;color:#fff;width:290px;padding:22px 20px;border-radius:8px;display:flex;justify-content:space-around;font-size:28px;font-weight:500;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.cs{display:flex;flex-direction:column;align-items:center;gap:6px}
+.btn{background:#1155cc;color:#fff;border:none;width:290px;height:52px;border-radius:8px;font-size:20px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(0,0,0,.28)}
+.btn:hover{background:#155fd9}
 </style>
 </head>
 <body>
 <div class="box">
   <div class="top">
-    <div class="scores"><span>🍎 <span id="sc">0</span></span><span>🏆 <span id="bs">0</span></span></div>
-  </div>
-  <div class="wrap" id="wr">
-    <canvas id="c" width="510" height="450" tabindex="0"></canvas>
-    <div class="ov" id="ov">
-      <div class="card" id="cd" style="display:none"><span>🍎 <span id="fsc">0</span></span><span>🏆 <span id="fbs">0</span></span></div>
-      <button id="btn">Jogar</button>
+    <div class="scores">
+      <div class="sb"><svg width="26" height="26" viewBox="0 0 32 32"><path d="M16 9C16 4 21 2 23 3 22 7 19 9 16 9Z" fill="#63c737"/><path d="M16 9C15 5 13 4 13 4" stroke="#6d4c41" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="12.5" cy="17.5" r="8.5" fill="#e7471d"/><circle cx="19.5" cy="17.5" r="8.5" fill="#e7471d"/><ellipse cx="11.5" cy="13.5" rx="2.4" ry="1.4" transform="rotate(-30 11.5 13.5)" fill="#ff8f70"/></svg><span id="sc">0</span></div>
+      <div class="sb"><svg width="25" height="25" viewBox="0 0 32 32"><path d="M9 5H23V13C23 17.5 19.8 21 16 21S9 17.5 9 13Z" fill="#f7c91e"/><path d="M9 7H5C5 11.5 6.8 14 9 14M23 7H27C27 11.5 25.2 14 23 14" stroke="#f7c91e" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="14" y="20" width="4" height="5" fill="#e5b40e"/><rect x="10" y="25" width="12" height="3.2" rx="1.5" fill="#f7c91e"/></svg><span id="bs">0</span></div>
     </div>
-  </div>
-</div>
-<script>
-const c=document.getElementById("c"),ctx=c.getContext("2d"),scEl=document.getElementById("sc"),bsEl=document.getElementById("bs"),ov=document.getElementById("ov"),cd=document.getElementById("cd"),fsc=document.getElementById("fsc"),fbs=document.getElementById("fbs"),btn=document.getElementById("btn");
-const COLS=17,ROWS=15,CELL=30;
-let sn=[],psn=[],dir={x:1,y:0},q=[],fd={x:12,y:7},sc=0,bs=Number(localStorage.getItem("gs_best"))||0,spd=115,lt=0,acc=0,run=false,over=false;
-bsEl.textContent=bs;
-function cp(a){return a.map(p=>({x:p.x,y:p.y}));}
-function init(){sn=[{x:4,y:7},{x:3,y:7},{x:2,y:7}];psn=cp(sn);dir={x:1,y:0};q=[];fd={x:12,y:7};sc=0;spd=115;over=false;scEl.textContent=0;}
-function start(){init();run=true;acc=0;lt=performance.now();ov.classList.add("hide");c.focus();requestAnimationFrame(loop);}
-function spawn(){let ok=false;while(!ok){const x=Math.floor(Math.random()*COLS),y=Math.floor(Math.random()*ROWS);if(!sn.some(p=>p.x===x&&p.y===y)){fd={x,y};ok=true;}}}
-function enq(dx,dy){const l=q.length?q[q.length-1]:dir;if(l.x+dx===0&&l.y+dy===0)return;if(l.x===dx&&l.y===dy)return;if(q.length<3)q.push({x:dx,y:dy});}
-function step(){psn=cp(sn);if(q.length)dir=q.shift();const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};if(h.x<0||h.x>=COLS||h.y<0||h.y>=ROWS||sn.some((p,i)=>i!==sn.length-1&&p.x===h.x&&p.y===h.y))return end();sn.unshift(h);if(h.x===fd.x&&h.y===fd.y){sc++;scEl.textContent=sc;if(sc>bs){bs=sc;bsEl.textContent=bs;localStorage.setItem("gs_best",bs);}spd=Math.max(68,115-sc*2);spawn();psn.push({...psn[psn.length-1]});}else sn.pop();}
-function end(){run=false;over=true;draw(0.25);fsc.textContent=sc;fbs.textContent=bs;cd.style.display="flex";btn.textContent="Jogar novamente";ov.classList.remove("hide");}
-function draw(a){for(let r=0;r<ROWS;r++)for(let k=0;k<COLS;k++){ctx.fillStyle=(r+k)%2===0?"#aad751":"#a2d149";ctx.fillRect(k*CELL,r*CELL,CELL,CELL);}ctx.fillStyle="#e7471d";ctx.beginPath();ctx.arc(fd.x*CELL+15,fd.y*CELL+16,11,0,Math.PI*2);ctx.fill();ctx.fillStyle="#5ec630";ctx.beginPath();ctx.ellipse(fd.x*CELL+19,fd.y*CELL+4,5,3,-.5,0,Math.PI*2);ctx.fill();const sp=sn.map((s,i)=>{const p=psn[i]||s;return{x:(p.x+(s.x-p.x)*a)*CELL+15,y:(p.y+(s.y-p.y)*a)*CELL+15};});ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#4673e8";ctx.lineWidth=23;ctx.beginPath();sp.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();const h=sp[0];ctx.fillStyle="#4673e8";ctx.beginPath();ctx.arc(h.x,h.y,13,0,Math.PI*2);ctx.fill();let e1=h.x+dir.x*4-dir.y*5.5,y1=h.y+dir.y*4+dir.x*5.5,e2=h.x+dir.x*4+dir.y*5.5,y2=h.y+dir.y*4-dir.x*5.5;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(e1,y1,4,0,Math.PI*2);ctx.arc(e2,y2,4,0,Math.PI*2);ctx.fill();ctx.fillStyle="#111";ctx.beginPath();ctx.arc(e1+dir.x*1.5,y1+dir.y*1.5,2,0,Math.PI*2);ctx.arc(e2+dir.x*1.5,y2+dir.y*1.5,2,0,Math.PI*2);ctx.fill();}
-function loop(t){if(!run)return;acc+=Math.min(t-lt,100);lt=t;while(acc>=spd){step();acc-=spd;if(!run)return;}draw(acc/spd);requestAnimationFrame(loop);}
-window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(!run&&["arrowup","arrowdown","arrowleft","arrowright","enter"," "].includes(k)){start();return;}if(k==="arrowup"||k==="w")enq(0,-1);else if(k==="arrowdown"||k==="s")enq(0,1);else if(k==="arrowleft"||k==="a")enq(-1,0);else if(k==="arrowright"||k==="d")enq(1,0);});
-let tx=0,ty=0;document.getElementById("wr").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
-document.getElementById("wr").addEventListener("touchmove",e=>{if(!run)return;const dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;if(Math.abs(dx)>18||Math.abs(dy)>18){if(Math.abs(dx)>Math.abs(dy))enq(dx>0?1:-1,0);else enq(0,dy>0?1:-1);tx=e.touches[0].clientX;ty=e.touches[0].clientY;}},{passive:true});
-btn.addEventListener("click",start);init();draw(1);
-</script>
-</body>
-</html>"""
-
-components.html(game_html, height=560)
+    <button id="snd" class="ib" title="Som"><svg id="son" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.

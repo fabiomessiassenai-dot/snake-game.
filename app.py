@@ -1,7 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="TLOU2 Bairro 3D | Interiores e Armas", page_icon="🌿", layout="wide")
+st.set_page_config(page_title="TLOU2 Cidade 3D | Ruas e Interiores", page_icon="🌿", layout="wide")
 st.markdown(
     "<style>.block-container{padding:0!important;margin:0!important;max-width:100%!important;}#MainMenu,footer,header,[data-testid='stToolbar'],[data-testid='stDecoration'],[data-testid='stStatusWidget']{display:none!important;visibility:hidden!important;}.stApp{background:#0c1110;overflow:hidden;}</style>",
     unsafe_allow_html=True,
@@ -30,7 +30,7 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 #banner{position:fixed;top:36%;left:50%;transform:translate(-50%,-50%);background:rgba(11,15,14,.92);border:1px solid rgba(163,177,138,.55);color:#e9edc9;padding:14px 32px;border-radius:8px;font-size:24px;font-weight:900;pointer-events:none;z-index:15;display:none;text-align:center}
 #overlay{position:fixed;inset:0;background:rgba(11,15,14,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f8fafc;z-index:20;text-align:center;padding:18px}
 #overlay h1{font-size:34px;color:#dad7cd;letter-spacing:1.5px}
-#overlay p{color:#a3b18a;font-size:14px;line-height:1.65;max-width:790px}
+#overlay p{color:#a3b18a;font-size:14px;line-height:1.65;max-width:810px}
 #btn{background:#a3b18a;color:#0c1110;border:none;padding:13px 40px;font-size:18px;font-weight:900;border-radius:6px;cursor:pointer}
 #btn:hover{background:#ccd5ae}
 </style>
@@ -42,11 +42,11 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 <div id="banner"></div>
 <button id="fsBtn" type="button">TELA CHEIA [F]</button>
 <div id="overlay">
-  <h1>TLOU2 — BAIRRO E LOJAS ABANDONADAS</h1>
-  <p>Mapa expandido com casas e lojas acessíveis por dentro, postes de rua, musgo, furtividade, Runners e Clickers.<br>
+  <h1>TLOU2 — CIDADE E QUARTEIRÕES ABANDONADOS</h1>
+  <p>Avenidas, calçadas, casas e lojas com interior acessível, carros abandonados, postes, musgo, Runners e Clickers.<br>
   <b>1 / 2 / 3 / Scroll</b>: Pistola, Rifle ou Faca &nbsp;|&nbsp; <b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Câmera<br>
   <b>C / Ctrl</b>: Furtivo &nbsp;|&nbsp; <b>Q</b>: Modo Escuta &nbsp;|&nbsp; <b>Botão Direito / X</b>: Mirar &nbsp;|&nbsp; <b>Clique / Espaço</b>: Atirar / Golpear</p>
-  <button id="btn" type="button">EXPLORAR O BAIRRO</button>
+  <button id="btn" type="button">ENTRAR NA CIDADE</button>
 </div>
 <div id="reticle"></div>
 <div id="hud">
@@ -93,47 +93,62 @@ window.onerror=function(msg,url,line){
     try{if(renderer.domElement.requestPointerLock){const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}}catch(e){}
   }
 
-  function makeOvergrownRoadTex(){
+  function makeRoadTex(){
     const c=document.createElement("canvas");c.width=256;c.height=256;const x=c.getContext("2d");
-    x.fillStyle="#28302b";x.fillRect(0,0,256,256);
-    for(let i=0;i<3200;i++){
+    x.fillStyle="#252d28";x.fillRect(0,0,256,256);
+    for(let i=0;i<3400;i++){
       const r=Math.random();
-      x.fillStyle=r<0.44?"rgba(68,98,52,0.36)":(r<0.74?"rgba(45,58,48,0.3)":"rgba(16,20,18,0.28)");
+      x.fillStyle=r<0.4?"rgba(68,98,52,0.34)":(r<0.72?"rgba(46,58,49,0.3)":"rgba(15,18,16,0.28)");
       x.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*4,2+Math.random()*4);
     }
-    x.strokeStyle="rgba(18,22,19,0.55)";x.lineWidth=1.5;
-    for(let i=0;i<16;i++){
-      x.beginPath();let cx=Math.random()*256,cy=Math.random()*256;x.moveTo(cx,cy);
-      for(let s=0;s<4;s++){cx+=(Math.random()-0.5)*36;cy+=(Math.random()-0.5)*36;x.lineTo(cx,cy);}
-      x.stroke();
-    }
-    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(30,30);return t;
+    x.strokeStyle="rgba(226,232,192,0.14)";x.lineWidth=3;
+    x.setLineDash([20,16]);x.beginPath();x.moveTo(128,0);x.lineTo(128,256);x.stroke();x.setLineDash([]);
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(36,36);return t;
   }
 
-  function makeMossyWallTex(baseHex){
+  function makeSidewalkTex(){
+    const c=document.createElement("canvas");c.width=256;c.height=256;const x=c.getContext("2d");
+    x.fillStyle="#4c534d";x.fillRect(0,0,256,256);
+    x.strokeStyle="rgba(20,24,20,0.38)";x.lineWidth=2;
+    for(let i=0;i<=256;i+=64){
+      x.beginPath();x.moveTo(i,0);x.lineTo(i,256);x.stroke();
+      x.beginPath();x.moveTo(0,i);x.lineTo(256,i);x.stroke();
+    }
+    for(let i=0;i<900;i++){
+      x.fillStyle=Math.random()<0.55?"rgba(66,96,48,0.28)":"rgba(25,29,25,0.2)";
+      x.fillRect(Math.random()*256,Math.random()*256,3+Math.random()*5,3+Math.random()*5);
+    }
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,4);return t;
+  }
+
+  function makeFacadeTex(baseHex,isStore){
     const c=document.createElement("canvas");c.width=256;c.height=256;const x=c.getContext("2d");
     x.fillStyle=baseHex;x.fillRect(0,0,256,256);
-    x.strokeStyle="rgba(18,22,18,0.42)";x.lineWidth=2;
-    for(let y=0;y<256;y+=16){x.beginPath();x.moveTo(0,y);x.lineTo(256,y);x.stroke();}
-    const grad=x.createLinearGradient(0,256,0,55);
-    grad.addColorStop(0,"rgba(52,86,40,0.8)");
-    grad.addColorStop(0.55,"rgba(68,98,52,0.34)");
+    x.strokeStyle="rgba(18,22,18,0.35)";x.lineWidth=2;
+    if(!isStore){
+      for(let y=0;y<256;y+=16){x.beginPath();x.moveTo(0,y);x.lineTo(256,y);x.stroke();}
+    }else{
+      for(let xx=0;xx<=256;xx+=64){x.beginPath();x.moveTo(xx,0);x.lineTo(xx,256);x.stroke();}
+    }
+    const grad=x.createLinearGradient(0,256,0,50);
+    grad.addColorStop(0,"rgba(52,86,40,0.82)");
+    grad.addColorStop(0.55,"rgba(68,98,52,0.32)");
     grad.addColorStop(1,"rgba(52,86,40,0)");
     x.fillStyle=grad;x.fillRect(0,0,256,256);
-    for(let i=0;i<360;i++){
-      x.fillStyle=Math.random()<0.62?"rgba(64,96,48,0.28)":"rgba(28,34,26,0.24)";
-      x.fillRect(Math.random()*256,90+Math.random()*166,4+Math.random()*8,3+Math.random()*6);
+    for(let i=0;i<350;i++){
+      x.fillStyle=Math.random()<0.6?"rgba(64,96,48,0.26)":"rgba(26,30,24,0.22)";
+      x.fillRect(Math.random()*256,80+Math.random()*176,4+Math.random()*8,3+Math.random()*6);
     }
     return new THREE.CanvasTexture(c);
   }
 
-  const MAP_HALF=68;
+  const CITY_HALF=88;
   const scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x273530);
-  scene.fog=new THREE.FogExp2(0x2a3933,0.011);
+  scene.background=new THREE.Color(0x25332e);
+  scene.fog=new THREE.FogExp2(0x283731,0.0095);
 
   const {vw,vh}=getViewportSize();
-  const camera=new THREE.PerspectiveCamera(64,vw/vh,0.1,190);
+  const camera=new THREE.PerspectiveCamera(64,vw/vh,0.1,220);
   const renderer=new THREE.WebGLRenderer({antialias:true});
   renderer.setSize(vw,vh);
   renderer.shadowMap.enabled=true;
@@ -143,94 +158,131 @@ window.onerror=function(msg,url,line){
   root.appendChild(renderer.domElement);
 
   scene.add(new THREE.HemisphereLight(0xb7c9b0,0x1a221c,0.95));
-  const sun=new THREE.DirectionalLight(0xe6edd8,1.18);
-  sun.position.set(32,48,26);sun.castShadow=true;
+  const sun=new THREE.DirectionalLight(0xe6edd8,1.2);
+  sun.position.set(40,56,32);sun.castShadow=true;
   sun.shadow.mapSize.width=1024;sun.shadow.mapSize.height=1024;
-  sun.shadow.camera.left=-65;sun.shadow.camera.right=65;
-  sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;
+  sun.shadow.camera.left=-80;sun.shadow.camera.right=80;
+  sun.shadow.camera.top=80;sun.shadow.camera.bottom=-80;
   scene.add(sun);
 
-  const roadTex=makeOvergrownRoadTex();
   const ground=new THREE.Mesh(
-    new THREE.PlaneGeometry(MAP_HALF*2,MAP_HALF*2),
-    new THREE.MeshStandardMaterial({map:roadTex,bumpMap:roadTex,bumpScale:0.07,roughness:0.9})
+    new THREE.PlaneGeometry(CITY_HALF*2,CITY_HALF*2),
+    new THREE.MeshStandardMaterial({map:makeRoadTex(),bumpMap:makeRoadTex(),bumpScale:0.06,roughness:0.9})
   );
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
+  const sidewalkMat=new THREE.MeshStandardMaterial({map:makeSidewalkTex(),roughness:0.88});
   const roofMat=new THREE.MeshStandardMaterial({color:0x343f39,roughness:0.88});
   const trimMat=new THREE.MeshStandardMaterial({color:0x4b4237,roughness:0.86});
-  const winMat=new THREE.MeshStandardMaterial({color:0x10171a,roughness:0.22,metalness:0.45});
+  const winMat=new THREE.MeshStandardMaterial({color:0x10171a,roughness:0.2,metalness:0.5});
   const mossBushMat=new THREE.MeshStandardMaterial({color:0x3b6332,roughness:0.9});
   const vineMat=new THREE.MeshStandardMaterial({color:0x4b773c,roughness:0.85});
   const poleMat=new THREE.MeshStandardMaterial({color:0x2a3135,metalness:0.65,roughness:0.45});
-  const signMat=new THREE.MeshStandardMaterial({color:0x594a3c,roughness:0.82});
+  const signMat=new THREE.MeshStandardMaterial({color:0x5e4d3b,roughness:0.82});
+  const carRustMat=new THREE.MeshStandardMaterial({color:0x4f3d34,roughness:0.84,metalness:0.25});
+  const carMossMat=new THREE.MeshStandardMaterial({color:0x3c5e32,roughness:0.9});
   const colliders=[];
 
   function addCollider(x,z,bw,bd){
     colliders.push({minX:x-bw/2,maxX:x+bw/2,minZ:z-bd/2,maxZ:z+bd/2});
   }
 
-  // Paredes sólidas para permitir entrada por portas largas
   function addWallSeg(x,y,z,bw,bh,bd,mat,collide=true){
     const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),mat);
     m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);
     if(collide)addCollider(x,z,bw,bd);
+    return m;
   }
 
-  // Casa ou loja acessível por dentro (porta de 3.2m na frente + telhado e móveis internos)
-  function addEnterableBuilding(cx,cz,w,h,d,woodHex,isShop=false){
+  // Calçadas elevadas formando quarteirões nas ruas
+  function addSidewalkBlock(x,z,w,d){
+    const slab=new THREE.Mesh(new THREE.BoxGeometry(w,0.14,d),sidewalkMat);
+    slab.position.set(x,0.07,z);slab.receiveShadow=true;scene.add(slab);
+  }
+
+  // Casas e lojas acessíveis por dentro com porta frontal, marquise/telhado e móveis
+  function addBuilding(cx,cz,w,h,d,colorHex,isShop=false,rotY=0){
+    const group=new THREE.Group();
     const wMat=new THREE.MeshStandardMaterial({
-      map:makeMossyWallTex(woodHex),
-      bumpMap:makeMossyWallTex(woodHex),
+      map:makeFacadeTex(colorHex,isShop),
+      bumpMap:makeFacadeTex(colorHex,isShop),
       bumpScale:0.05,
       roughness:0.88
     });
-    const t=0.45;
-    const doorGap=3.2;
-    const sideW=(w-doorGap)/2;
+    const t=0.45,doorGap=3.4,sideW=(w-doorGap)/2;
 
-    // Parede traseira, esquerda e direita
-    addWallSeg(cx,h/2,cz-d/2,w,h,t,wMat,true);
-    addWallSeg(cx-w/2,h/2,cz,t,h,d,wMat,true);
-    addWallSeg(cx+w/2,h/2,cz,t,h,d,wMat,true);
-
-    // Parede frontal com abertura de porta ao centro
-    addWallSeg(cx-doorGap/2-sideW/2,h/2,cz+d/2,sideW,h,t,wMat,true);
-    addWallSeg(cx+doorGap/2+sideW/2,h/2,cz+d/2,sideW,h,t,wMat,true);
-    addWallSeg(cx,h-0.55,cz+d/2,doorGap,1.1,t,wMat,false);
-
-    // Teto/telhado alto para não bloquear visão e permitir entrar
-    const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*0.76,1.9,4),roofMat);
-    roof.rotation.y=Math.PI/4;roof.position.set(cx,h+0.95,cz);roof.castShadow=true;scene.add(roof);
-
-    // Placa externa da loja ou varanda de casa
-    if(isShop){
-      addWallSeg(cx,h+0.35,cz+d/2+0.25,w*0.75,0.75,0.22,signMat,false);
-      // Balcão interno da loja
-      addWallSeg(cx-1.6,0.55,cz-1.4,3.2,1.1,0.9,trimMat,true);
-    }else{
-      // Mesa/sofá interno da casa
-      addWallSeg(cx+1.5,0.45,cz-1.2,2.2,0.9,1.0,trimMat,true);
+    // Cria paredes sólidas no mundo aplicando rotação em Y
+    function placeWall(lx,ly,lz,bw,bh,bd,collide=true,mat=wMat){
+      const cos=Math.cos(rotY),sin=Math.sin(rotY);
+      const wx=cx+lx*cos+lz*sin;
+      const wz=cz-lx*sin+lz*cos;
+      const effW=Math.abs(bw*cos)+Math.abs(bd*sin);
+      const effD=Math.abs(bw*sin)+Math.abs(bd*cos);
+      const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),mat);
+      m.position.set(wx,ly,wz);m.rotation.y=rotY;m.castShadow=true;m.receiveShadow=true;scene.add(m);
+      if(collide)addCollider(wx,wz,effW,effD);
     }
 
-    // Hera/musgo na fachada
-    const ivy=new THREE.Mesh(new THREE.DodecahedronGeometry(1.35,1),vineMat);
-    ivy.position.set(cx-w/2+0.6,1.0,cz+d/2+0.4);ivy.castShadow=true;scene.add(ivy);
+    // Traseira, esquerda, direita
+    placeWall(0,h/2,-d/2,w,h,t,true);
+    placeWall(-w/2,h/2,0,t,h,d,true);
+    placeWall(w/2,h/2,0,t,h,d,true);
+    // Frente com abertura de porta
+    placeWall(-doorGap/2-sideW/2,h/2,d/2,sideW,h,t,true);
+    placeWall(doorGap/2+sideW/2,h/2,d/2,sideW,h,t,true);
+    placeWall(0,h-0.55,d/2,doorGap,1.1,t,false);
+
+    // Janelas nas laterais
+    placeWall(-w/2-0.03,h*0.56,-d*0.15,0.12,1.2,1.3,false,winMat);
+    placeWall(w/2+0.03,h*0.56,d*0.12,0.12,1.2,1.3,false,winMat);
+
+    // Telhado ou marquise de loja
+    const cos=Math.cos(rotY),sin=Math.sin(rotY);
+    const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*0.76,1.8,4),roofMat);
+    roof.rotation.y=Math.PI/4+rotY;roof.position.set(cx,h+0.9,cz);roof.castShadow=true;scene.add(roof);
+
+    if(isShop){
+      placeWall(0,h+0.35,d/2+0.32,w*0.78,0.78,0.22,false,signMat);
+      placeWall(0,2.75,d/2+0.75,w*0.85,0.14,1.3,false,roofMat);
+      placeWall(-1.8,0.55,-d*0.2,3.4,1.1,0.95,true,trimMat);
+      placeWall(2.1,0.85,-d*0.25,1.2,1.7,1.0,true,trimMat);
+    }else{
+      placeWall(1.7,0.45,-d*0.2,2.4,0.9,1.0,true,trimMat);
+      placeWall(-2.0,0.45,d*0.15,1.5,0.9,0.9,true,trimMat);
+    }
+
+    // Vegetação/hera encostada
+    const ivy=new THREE.Mesh(new THREE.DodecahedronGeometry(1.4,1),vineMat);
+    ivy.position.set(cx+(-w/2+0.5)*cos+(d/2+0.4)*sin,1.05,cz-(-w/2+0.5)*sin+(d/2+0.4)*cos);
+    ivy.castShadow=true;scene.add(ivy);
   }
 
-  function addStreetLamp(x,z){
+  function addAbandonedCar(x,z,rotY=0){
+    const car=new THREE.Group();
+    const body=new THREE.Mesh(new THREE.BoxGeometry(2.05,0.78,4.2),carRustMat);
+    body.position.y=0.68;body.castShadow=true;body.receiveShadow=true;car.add(body);
+    const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.75,0.62,2.0),winMat);
+    cabin.position.set(0,1.34,-0.2);cabin.castShadow=true;car.add(cabin);
+    const mossPatch=new THREE.Mesh(new THREE.DodecahedronGeometry(0.9,1),carMossMat);
+    mossPatch.position.set(-0.4,1.55,-0.1);car.add(mossPatch);
+    car.position.set(x,0,z);car.rotation.y=rotY;scene.add(car);
+    const cos=Math.abs(Math.cos(rotY)),sin=Math.abs(Math.sin(rotY));
+    addCollider(x,z,2.1*cos+4.2*sin,2.1*sin+4.2*cos);
+  }
+
+  function addStreetLamp(x,z,rotY=0){
     const g=new THREE.Group();
-    const post=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.14,4.8,8),poleMat);
-    post.position.y=2.4;post.castShadow=true;g.add(post);
-    const arm=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.1,0.1),poleMat);
-    arm.position.set(0.45,4.75,0);g.add(arm);
-    const bulb=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.12,0.22),new THREE.MeshStandardMaterial({color:0xfde68a,emissive:0xd97706,emissiveIntensity:0.45}));
-    bulb.position.set(0.88,4.68,0);g.add(bulb);
-    g.position.set(x,0,z);scene.add(g);
+    const post=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.14,5.0,8),poleMat);
+    post.position.y=2.5;post.castShadow=true;g.add(post);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.1,0.1),poleMat);
+    arm.position.set(0.48,4.95,0);g.add(arm);
+    const bulb=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.12,0.22),new THREE.MeshStandardMaterial({color:0xfde68a,emissive:0xd97706,emissiveIntensity:0.4}));
+    bulb.position.set(0.92,4.88,0);g.add(bulb);
+    g.position.set(x,0,z);g.rotation.y=rotY;scene.add(g);
     addCollider(x,z,0.45,0.45);
   }
 
-  function addOvergrownTree(x,z,scale=1){
+  function addTree(x,z,scale=1){
     const tree=new THREE.Group();
     const trunk=new THREE.Mesh(
       new THREE.CylinderGeometry(0.32*scale,0.52*scale,3.6*scale,8),
@@ -239,46 +291,63 @@ window.onerror=function(msg,url,line){
     trunk.position.y=1.8*scale;trunk.castShadow=true;tree.add(trunk);
     const c1=new THREE.Mesh(new THREE.DodecahedronGeometry(2.6*scale,1),mossBushMat);
     c1.position.y=4.3*scale;c1.castShadow=true;tree.add(c1);
-    const c2=new THREE.Mesh(new THREE.DodecahedronGeometry(1.9*scale,1),vineMat);
+    const c2=new THREE.Mesh(new THREE.DodecahedronGeometry(1.95*scale,1),vineMat);
     c2.position.set(1.1*scale,3.7*scale,0.7*scale);c2.castShadow=true;tree.add(c2);
     tree.position.set(x,0,z);scene.add(tree);
     addCollider(x,z,1.1*scale,1.1*scale);
   }
 
-  // Tufos de vegetação pelo bairro inteiro
-  for(let i=0;i<90;i++){
-    const gx=(Math.random()-0.5)*(MAP_HALF*1.75);
-    const gz=(Math.random()-0.5)*(MAP_HALF*1.75);
+  // Tufos de vegetação pela cidade
+  for(let i=0;i<140;i++){
+    const gx=(Math.random()-0.5)*(CITY_HALF*1.82);
+    const gz=(Math.random()-0.5)*(CITY_HALF*1.82);
     const tuft=new THREE.Mesh(
-      new THREE.ConeGeometry(0.35+Math.random()*0.48,0.35+Math.random()*0.42,5),
+      new THREE.ConeGeometry(0.35+Math.random()*0.5,0.35+Math.random()*0.45,5),
       Math.random()<0.5?mossBushMat:vineMat
     );
-    tuft.position.set(gx,0.16,gz);tuft.rotation.y=Math.random()*Math.PI*2;scene.add(tuft);
+    tuft.position.set(gx,0.18,gz);tuft.rotation.y=Math.random()*Math.PI*2;scene.add(tuft);
   }
 
-  // Cercas limítrofes do mapa
-  addWallSeg(0,3,-MAP_HALF,MAP_HALF*2,6,2,mossBushMat,true);
-  addWallSeg(0,3,MAP_HALF,MAP_HALF*2,6,2,mossBushMat,true);
-  addWallSeg(-MAP_HALF,3,0,2,6,MAP_HALF*2,mossBushMat,true);
-  addWallSeg(MAP_HALF,3,0,2,6,MAP_HALF*2,mossBushMat,true);
+  // Limites externos da cidade
+  addWallSeg(0,3,-CITY_HALF,CITY_HALF*2,6,2,mossBushMat,true);
+  addWallSeg(0,3,CITY_HALF,CITY_HALF*2,6,2,mossBushMat,true);
+  addWallSeg(-CITY_HALF,3,0,2,6,CITY_HALF*2,mossBushMat,true);
+  addWallSeg(CITY_HALF,3,0,2,6,CITY_HALF*2,mossBushMat,true);
 
-  // Casas e lojas acessíveis por dentro
-  addEnterableBuilding(-26,-24,11,4.4,10,"#7f6a52",false);
-  addEnterableBuilding(26,-22,12,4.4,10,"#6d5d4b",true);
-  addEnterableBuilding(-28,16,11,4.4,10,"#7a654e",true);
-  addEnterableBuilding(28,18,11,4.4,10,"#655849",false);
-  addEnterableBuilding(0,-42,13,4.6,10,"#74614c",true);
-  addEnterableBuilding(-38,-2,10,4.2,9,"#7c6750",false);
-  addEnterableBuilding(38,-4,10,4.2,9,"#6c5c49",true);
+  // Calçadas dos quarteirões (deixando avenidas livres em X=0, Z=0 e ruas em ±34)
+  [[-18,-18],[18,-18],[-18,18],[18,18],[-54,-18],[54,-18],[-54,18],[54,18],[-18,-54],[18,-54],[-18,54],[18,54]].forEach(b=>{
+    addSidewalkBlock(b[0],b[1],22,22);
+  });
 
-  // Postes de rua, árvores e caixotes
-  [[-10,-12],[10,-12],[-10,12],[10,12],[-20,-34],[20,-34],[-20,30],[20,30]].forEach(p=>addStreetLamp(p[0],p[1]));
-  addOvergrownTree(-14,-2,1.2);
-  addOvergrownTree(14,4,1.1);
-  addOvergrownTree(-15,28,1.25);
-  addOvergrownTree(16,-30,1.15);
-  addWallSeg(-5,0.55,10,2.4,1.1,1.2,mossBushMat,true);
-  addWallSeg(6,0.55,-16,2.6,1.1,1.2,mossBushMat,true);
+  // Casas e lojas com interior acessível espalhadas pelos quarteirões
+  addBuilding(-18,-20,10.5,4.4,9.5,"#7f6a52",false,0);
+  addBuilding(18,-20,11.5,4.4,9.5,"#6d5d4b",true,0);
+  addBuilding(-18,20,11.0,4.4,9.5,"#7a654e",true,Math.PI);
+  addBuilding(18,20,10.5,4.4,9.5,"#655849",false,Math.PI);
+
+  addBuilding(-54,-20,11.5,4.6,9.5,"#74614c",true,0);
+  addBuilding(54,-20,10.5,4.4,9.5,"#7c6750",false,0);
+  addBuilding(-54,20,10.5,4.4,9.5,"#6c5c49",false,Math.PI);
+  addBuilding(54,20,11.5,4.6,9.5,"#7b6651",true,Math.PI);
+
+  addBuilding(-18,-56,11.0,4.4,9.5,"#78644e",false,0);
+  addBuilding(18,-56,11.5,4.6,9.5,"#695a49",true,0);
+  addBuilding(-18,56,11.5,4.6,9.5,"#725f4a",true,Math.PI);
+  addBuilding(18,56,10.5,4.4,9.5,"#7e6953",false,Math.PI);
+
+  // Carros abandonados nas ruas/avenidas
+  addAbandonedCar(-6,-14,0.12);
+  addAbandonedCar(6,24,-0.08);
+  addAbandonedCar(-34,-8,Math.PI/2+0.06);
+  addAbandonedCar(34,10,-Math.PI/2-0.05);
+  addAbandonedCar(5,-44,0.04);
+
+  // Postes de rua e árvores
+  [[-7,-24],[7,-24],[-7,24],[7,24],[-27,-7],[-27,7],[27,-7],[27,7],[-41,-26],[41,-26],[-41,26],[41,26]].forEach((p,idx)=>{
+    addStreetLamp(p[0],p[1],idx%2===0?0:Math.PI);
+  });
+  addTree(-9,-9,1.2);addTree(9,-9,1.1);addTree(-9,9,1.15);addTree(9,9,1.25);
+  addTree(-26,-38,1.2);addTree(26,-38,1.1);addTree(-26,38,1.15);addTree(26,38,1.2);
 
   // Personagem em 3ª pessoa com camisa cinza e pegada correta das armas
   const playerGroup=new THREE.Group();
@@ -335,7 +404,6 @@ window.onerror=function(msg,url,line){
   const armL=makeArm(-0.31),armR=makeArm(0.31);
   playerGroup.add(armL.pivot,armR.pivot);
 
-  // Armas orientadas para +Z (frente da personagem)
   const gunMat=new THREE.MeshStandardMaterial({color:0x1b2026,metalness:0.7,roughness:0.32});
   const woodStockMat=new THREE.MeshStandardMaterial({color:0x5b3a24,roughness:0.78});
   const bladeMat=new THREE.MeshStandardMaterial({color:0xcbd5e1,metalness:0.85,roughness:0.22});
@@ -373,7 +441,7 @@ window.onerror=function(msg,url,line){
     {name:"RIFLE DE CAÇA",ammo:5,maxAmmo:5,reserve:15,dmg:95,cd:520,range:65},
     {name:"FACA (CORPO A CORPO)",ammo:99,maxAmmo:99,reserve:99,dmg:50,cd:340,range:2.7}
   ];
-  let px=0,pz=36,py=0,yaw=0,pitch=0.14,walkPhase=0,lastShot=0,meleeSwing=0,flashTimer=0;
+  let px=0,pz=44,py=0,yaw=0,pitch=0.14,walkPhase=0,lastShot=0,meleeSwing=0,flashTimer=0;
   let keys={},lastMX=null,lastMY=null,locked=false;
 
   const AudioCtx=window.AudioContext||window.webkitAudioContext;let actx=null;
@@ -454,7 +522,7 @@ window.onerror=function(msg,url,line){
     remCount.textContent=alive;
     if(playing&&!roundOver&&alive===0){
       roundOver=true;
-      showBanner("BAIRRO SEGURO — Nova Ondada...",1400);
+      showBanner("CIDADE LIMPA — Nova Ondada...",1400);
       setTimeout(()=>resetEncounter(),1400);
     }
   }
@@ -467,10 +535,10 @@ window.onerror=function(msg,url,line){
     weapons[1].ammo=5;weapons[1].reserve=15;
     weaponIdx=0;syncWeaponUI();
     hpVal.textContent=hp;
-    px=0;pz=36;py=0;yaw=0;pitch=0.14;
+    px=0;pz=44;py=0;yaw=0;pitch=0.14;
     const spawns=[
-      ["runner",-18,-20],["runner",18,-18],["runner",-8,-36],["runner",26,-22],
-      ["clicker",6,-36],["clicker",-26,16],["clicker",28,18]
+      ["runner",-18,-20],["runner",18,-20],["runner",-34,-12],["runner",34,-14],["runner",0,-34],
+      ["clicker",8,-28],["clicker",-18,20],["clicker",18,20],["clicker",54,-20]
     ];
     spawns.forEach(s=>infected.push(createInfected(s[0],s[1],s[2])));
     updateInfectedCount();
@@ -555,7 +623,7 @@ window.onerror=function(msg,url,line){
 
     sfx(weaponIdx===1?135:210,weaponIdx===1?0.18:0.11,"sawtooth",0.24);
     infected.forEach(inf=>{
-      if(inf.alive&&Math.hypot(inf.x-px,inf.z-pz)<44)inf.alerted=true;
+      if(inf.alive&&Math.hypot(inf.x-px,inf.z-pz)<46)inf.alerted=true;
     });
 
     const muzzleWorld=new THREE.Vector3();
@@ -580,7 +648,7 @@ window.onerror=function(msg,url,line){
 
   btn.addEventListener("click",function(){
     playing=true;ov.style.display="none";hud.style.display="block";ret.style.display="block";
-    lastMX=null;lastMY=null;resetEncounter("BAIRRO DE SEATTLE — EXPLORAÇÃO ATIVA");
+    lastMX=null;lastMY=null;resetEncounter("CIDADE DE SEATTLE — EXPLORAÇÃO ATIVA");
     lockScreenAndPointer();resizeViewport();window.focus();
   });
   fsBtn.addEventListener("click",function(){lockScreenAndPointer();resizeViewport();window.focus();});
@@ -667,19 +735,16 @@ window.onerror=function(msg,url,line){
       legL.rotation.x=Math.sin(walkPhase)*0.55;
       legR.rotation.x=-Math.sin(walkPhase)*0.55;
 
-      // Braço direito e esquerdo alinhados para a frente (+Z no local do personagem)
       if(meleeSwing>0){
         armR.pivot.rotation.x=-1.65+meleeSwing*1.15;
         armR.pivot.rotation.y=-0.35;
         armL.pivot.rotation.x=-0.5;
       }else if(weaponIdx===1){
-        // Rifle apoiado com as duas mãos à frente
         armR.pivot.rotation.x=-1.35;
         armR.pivot.rotation.y=-0.15;
         armL.pivot.rotation.x=-1.28;
         armL.pivot.rotation.y=0.42;
       }else{
-        // Pistola ou faca empunhadas para a frente
         armR.pivot.rotation.x=aiming?-1.45:-1.25+Math.sin(walkPhase)*0.08;
         armR.pivot.rotation.y=-0.08;
         armL.pivot.rotation.x=-0.22-Math.sin(walkPhase)*0.22;
@@ -698,7 +763,7 @@ window.onerror=function(msg,url,line){
       camera.position.lerp(new THREE.Vector3(targetCamX,targetCamY,targetCamZ),Math.min(1,dt*14));
       camera.lookAt(px + fx*8 + rx*sideOffset, py + 1.52 - Math.sin(pitch)*2.2, pz + fz*8 + rz*sideOffset);
 
-      scene.background.setHex(listenMode?0x111f1b:0x273530);
+      scene.background.setHex(listenMode?0x111f1b:0x25332e);
       infected.forEach(inf=>{
         if(!inf.alive)return;
         const dx=px-inf.x,dz=pz-inf.z;

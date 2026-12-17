@@ -1,7 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="TLOU2 Cidade 3D | 2 Andares, Lojas e Rosto Corrigido", page_icon="🌿", layout="wide")
+st.set_page_config(page_title="TLOU2 Cidade 3D | Corrigido e Refinado", page_icon="🌿", layout="wide")
 st.markdown(
     "<style>.block-container{padding:0!important;margin:0!important;max-width:100%!important;}#MainMenu,footer,header,[data-testid='stToolbar'],[data-testid='stDecoration'],[data-testid='stStatusWidget']{display:none!important;visibility:hidden!important;}.stApp{background:#0c1110;overflow:hidden;}</style>",
     unsafe_allow_html=True,
@@ -42,8 +42,8 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 <div id="banner"></div>
 <button id="fsBtn" type="button">TELA CHEIA [F]</button>
 <div id="overlay">
-  <h1>TLOU2 — CIDADE COMPLETA (2 ANDARES & LOJAS)</h1>
-  <p>Casas de 2 andares com sacada, lojas temáticas (Farmácia, Café, Livraria, Mercado, Oficina), semáforos, hidrantes, caçambas, grama, árvores com galhos e rosto corrigido.<br>
+  <h1>TLOU2 — CIDADE 3D (BUGS CORRIGIDOS)</h1>
+  <p>Rosto, braços e armas alinhados, tiros acertando cabeça/corpo dos infectados, câmera segura contra paredes, casas de 2 andares e lojas temáticas.<br>
   <b>1 / 2 / 3 / Scroll</b>: Pistola, Rifle ou Faca &nbsp;|&nbsp; <b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Câmera<br>
   <b>C / Ctrl</b>: Furtivo &nbsp;|&nbsp; <b>Q</b>: Modo Escuta &nbsp;|&nbsp; <b>Botão Direito / X</b>: Mirar &nbsp;|&nbsp; <b>Clique / Espaço</b>: Atirar / Golpear</p>
   <button id="btn" type="button">ENTRAR NA CIDADE</button>
@@ -157,7 +157,7 @@ window.onerror=function(msg,url,line){
     const c=document.createElement("canvas");c.width=512;c.height=128;const x=c.getContext("2d");
     x.fillStyle=bgHex;x.fillRect(0,0,512,128);
     x.strokeStyle="rgba(0,0,0,0.45)";x.lineWidth=8;x.strokeRect(4,4,504,120);
-    x.fillStyle=fgHex;x.font="bold 54px Arial";x.textAlign="center";x.textBaseline="middle";
+    x.fillStyle=fgHex;x.font="bold 50px Arial";x.textAlign="center";x.textBaseline="middle";
     x.fillText(text,256,66);
     return new THREE.CanvasTexture(c);
   }
@@ -217,7 +217,6 @@ window.onerror=function(msg,url,line){
     return m;
   }
 
-  // Faixas de pedestres nos cruzamentos
   function addCrosswalk(cx,cz,horizontal=true){
     for(let i=-3;i<=3;i++){
       const w=horizontal?0.6:3.2;
@@ -231,7 +230,6 @@ window.onerror=function(msg,url,line){
   addCrosswalk(0,-6.5,true);addCrosswalk(0,6.5,true);
   addCrosswalk(-6.5,0,false);addCrosswalk(6.5,0,false);
 
-  // Concreto da calçada + canteiro de terra
   function addSidewalkBlock(x,z,w,d){
     const slab=new THREE.Mesh(new THREE.BoxGeometry(w,0.14,d),concreteMat);
     slab.position.set(x,0.07,z);slab.receiveShadow=true;scene.add(slab);
@@ -239,7 +237,6 @@ window.onerror=function(msg,url,line){
     dirtPatch.position.set(x,0.15,z);dirtPatch.receiveShadow=true;scene.add(dirtPatch);
   }
 
-  // Grama instanciada
   const grassCount=1400;
   const grassBladeGeo=new THREE.ConeGeometry(0.065,0.44,4);
   grassBladeGeo.translate(0,0.22,0);
@@ -260,7 +257,6 @@ window.onerror=function(msg,url,line){
   grassInst.instanceMatrix.needsUpdate=true;
   scene.add(grassInst);
 
-  // Árvores detalhadas com galhos
   function addBranchedTree(x,z,scale=1){
     const tree=new THREE.Group();
     const trunkH=3.4*scale;
@@ -295,7 +291,6 @@ window.onerror=function(msg,url,line){
     addCollider(x,z,0.95*scale,0.95*scale);
   }
 
-  // Casas (1 ou 2 andares com sacada/escada interna) e lojas temáticas diferentes
   function addBuilding(opts){
     const {cx,cz,w,h,d,colorHex,floors=1,isShop=false,rotY=0,shopLabel="",signBg="#2f3e34",signFg="#e9edc9",awningColor=0x3a4f41}=opts;
     const wMat=new THREE.MeshStandardMaterial({
@@ -324,24 +319,19 @@ window.onerror=function(msg,url,line){
     placeWall(doorGap/2+sideW/2,h/2,d/2,sideW,h,t,true);
     placeWall(0,h-0.55-(floors>1?1.8:0),d/2,doorGap,1.1+(floors>1?3.6:0),t,false);
 
-    // Janelas térreo
     placeWall(-w/2-0.03,2.2,-d*0.15,0.12,1.2,1.3,false,winMat);
     placeWall(w/2+0.03,2.2,d*0.12,0.12,1.2,1.3,false,winMat);
 
-    // Detalhes de casa com 2 andares (janelas superiores, sacada e escada interna)
     if(floors===2){
       placeWall(-w*0.26,5.4,d/2+0.04,1.5,1.4,0.12,false,winMat);
       placeWall(w*0.26,5.4,d/2+0.04,1.5,1.4,0.12,false,winMat);
       placeWall(-w/2-0.03,5.4,0,0.12,1.4,1.6,false,winMat);
       placeWall(w/2+0.03,5.4,0,0.12,1.4,1.6,false,winMat);
-      // Sacada frontal
       placeWall(0,4.05,d/2+0.85,w*0.62,0.18,1.5,false,trimMat);
       placeWall(0,4.55,d/2+1.52,w*0.62,0.85,0.12,false,poleMat);
-      // Escada interna decorativa
       for(let s=0;s<6;s++){
         placeWall(w*0.28,0.35+s*0.48,-d*0.28+s*0.52,1.5,0.22,0.55,false,trimMat);
       }
-      // Piso superior parcial
       placeWall(0,3.8,-d*0.22,w*0.92,0.22,d*0.48,false,trimMat);
     }
 
@@ -351,7 +341,7 @@ window.onerror=function(msg,url,line){
     if(isShop){
       const signMat=new THREE.MeshStandardMaterial({map:makeSignTex(shopLabel,signBg,signFg),roughness:0.75});
       const awningMat=new THREE.MeshStandardMaterial({color:awningColor,roughness:0.86});
-      placeWall(0,h+0.35,d/2+0.32,w*0.8,0.82,0.22,false,signMat);
+      placeWall(0,h-0.55,d/2+0.26,w*0.78,0.78,0.2,false,signMat);
       placeWall(0,2.8,d/2+0.8,w*0.86,0.15,1.4,false,awningMat);
       placeWall(-1.8,0.55,-d*0.2,3.4,1.1,0.95,true,trimMat);
       placeWall(2.1,0.85,-d*0.25,1.2,1.7,1.0,true,trimMat);
@@ -394,7 +384,6 @@ window.onerror=function(msg,url,line){
     addCollider(x,z,0.45,0.45);
   }
 
-  // Semáforo urbano
   function addTrafficLight(x,z,rotY=0){
     const g=new THREE.Group();
     const post=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,4.6,8),poleMat);
@@ -409,7 +398,6 @@ window.onerror=function(msg,url,line){
     addCollider(x,z,0.45,0.45);
   }
 
-  // Mobiliário urbano: banco, caçamba e hidrante
   function addBench(x,z,rotY=0){
     const g=new THREE.Group();
     const seat=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.12,0.55),trimMat);seat.position.y=0.48;g.add(seat);
@@ -428,7 +416,6 @@ window.onerror=function(msg,url,line){
     addCollider(x,z,0.4,0.4);
   }
 
-  // Limites externos
   addWallSeg(0,3,-CITY_HALF,CITY_HALF*2,6,2,mossBushMat,true);
   addWallSeg(0,3,CITY_HALF,CITY_HALF*2,6,2,mossBushMat,true);
   addWallSeg(-CITY_HALF,3,0,2,6,CITY_HALF*2,mossBushMat,true);
@@ -438,7 +425,6 @@ window.onerror=function(msg,url,line){
     addSidewalkBlock(b[0],b[1],22,22);
   });
 
-  // Casas de 2 andares e lojas temáticas
   addBuilding({cx:-18,cz:-20,w:10.5,h:7.4,d:9.5,colorHex:"#7f6a52",floors:2,isShop:false,rotY:0});
   addBuilding({cx:18,cz:-20,w:11.5,h:4.6,d:9.5,colorHex:"#6d5d4b",floors:1,isShop:true,rotY:0,shopLabel:"FARMÁCIA",signBg:"#1e3a2f",signFg:"#d8f3dc",awningColor:0x2d6a4f});
   addBuilding({cx:-18,cz:20,w:11.0,h:4.6,d:9.5,colorHex:"#7a654e",floors:1,isShop:true,rotY:Math.PI,shopLabel:"CAFÉ SEATTLE",signBg:"#3b2f2f",signFg:"#fde68a",awningColor:0x7f4f24});
@@ -469,12 +455,12 @@ window.onerror=function(msg,url,line){
   addBranchedTree(-9,-9,1.2);addBranchedTree(9,-9,1.1);addBranchedTree(-9,9,1.15);addBranchedTree(9,9,1.25);
   addBranchedTree(-26,-38,1.2);addBranchedTree(26,-38,1.1);addBranchedTree(-26,38,1.15);addBranchedTree(26,38,1.2);
 
-  // Traços faciais reutilizáveis
+  // Traços faciais (+Z local = frente da face)
   function addFaceFeatures(parent, opts){
     const {
-      eyeY=0.15,eyeSpread=0.062,eyeZ=0.145,
+      eyeY=0.15,eyeSpread=0.062,eyeZ=0.148,
       irisColor=0x3f6212,browColor=0x5c291b,lipColor=0xb57664,
-      mouthY=0.05,mouthW=0.075,mouthH=0.018,openMouth=false
+      mouthY=0.055,mouthW=0.075,mouthH=0.018,openMouth=false
     }=opts;
     const scleraMat=new THREE.MeshBasicMaterial({color:0xf8fafc});
     const irisMat=new THREE.MeshBasicMaterial({color:irisColor});
@@ -483,20 +469,20 @@ window.onerror=function(msg,url,line){
     const mouthMat=new THREE.MeshBasicMaterial({color:openMouth?0x2a0909:lipColor});
 
     [-1,1].forEach(side=>{
-      const eyeW=new THREE.Mesh(new THREE.BoxGeometry(0.036,0.024,0.016),scleraMat);
+      const eyeW=new THREE.Mesh(new THREE.BoxGeometry(0.038,0.026,0.016),scleraMat);
       eyeW.position.set(side*eyeSpread,eyeY,eyeZ);parent.add(eyeW);
-      const iris=new THREE.Mesh(new THREE.BoxGeometry(0.018,0.02,0.018),irisMat);
+      const iris=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.022,0.018),irisMat);
       iris.position.set(side*eyeSpread,eyeY,eyeZ+0.003);parent.add(iris);
-      const brow=new THREE.Mesh(new THREE.BoxGeometry(0.044,0.015,0.018),browMat);
-      brow.position.set(side*eyeSpread,eyeY+0.024,eyeZ);brow.rotation.z=side*(opts.browTilt||0.08);parent.add(brow);
+      const brow=new THREE.Mesh(new THREE.BoxGeometry(0.046,0.016,0.018),browMat);
+      brow.position.set(side*eyeSpread,eyeY+0.025,eyeZ);brow.rotation.z=side*(opts.browTilt||0.08);parent.add(brow);
     });
-    const nose=new THREE.Mesh(new THREE.BoxGeometry(0.024,0.04,0.032),noseMat);
+    const nose=new THREE.Mesh(new THREE.BoxGeometry(0.026,0.042,0.034),noseMat);
     nose.position.set(0,eyeY-0.045,eyeZ+0.012);parent.add(nose);
     const mouth=new THREE.Mesh(new THREE.BoxGeometry(mouthW,mouthH,0.016),mouthMat);
     mouth.position.set(0,mouthY,eyeZ);parent.add(mouth);
   }
 
-  // Ellie em 3ª pessoa — ROSTO CORRIGIDO PARA A FRENTE (-Z) E COQUE ATRÁS (+Z)
+  // Personagem em 3ª pessoa: frente aponta para -Z, costas/coque para +Z
   const playerGroup=new THREE.Group();
   const greyShirtMat=new THREE.MeshStandardMaterial({color:0x7c8280,roughness:0.84});
   const skinMat=new THREE.MeshStandardMaterial({color:0xe3bc9f,roughness:0.66});
@@ -515,8 +501,9 @@ window.onerror=function(msg,url,line){
   neck.position.y=1.6;playerGroup.add(neck);
 
   const headPivot=new THREE.Group();
-  headPivot.position.set(0,1.68,-0.01);
-  // Gira o subgrupo da cabeça em 180° (Math.PI) para que o rosto (+Z interno) aponte para a frente da personagem (-Z no mundo)
+  headPivot.position.set(0,1.68,0);
+
+  // headOrient com rotação Math.PI: +Z local vira -Z no mundo (frente da personagem)
   const headOrient=new THREE.Group();
   headOrient.rotation.y=Math.PI;
 
@@ -535,6 +522,7 @@ window.onerror=function(msg,url,line){
   bangL.position.set(-0.085,0.21,0.135);bangL.rotation.z=-0.22;headOrient.add(bangL);
   const bangR=new THREE.Mesh(new THREE.BoxGeometry(0.055,0.09,0.07),hairMat);
   bangR.position.set(0.085,0.21,0.135);bangR.rotation.z=0.22;headOrient.add(bangR);
+  // Coque fica em -Z do headOrient => +Z no mundo (atrás da cabeça)
   const bun=new THREE.Mesh(new THREE.SphereGeometry(0.085,8,8),hairMat);
   bun.position.set(0,0.14,-0.175);headOrient.add(bun);
 
@@ -572,15 +560,16 @@ window.onerror=function(msg,url,line){
   const woodStockMat=new THREE.MeshStandardMaterial({color:0x5b3a24,roughness:0.78});
   const bladeMat=new THREE.MeshStandardMaterial({color:0xcbd5e1,metalness:0.85,roughness:0.22});
 
+  // Armas apontando para -Z (frente da personagem)
   const pistolGroup=new THREE.Group();
-  const pSlide=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.065,0.24),gunMat);pSlide.position.set(0,0.02,-0.08);
+  const pSlide=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.065,0.24),gunMat);pSlide.position.set(0,0.02,-0.1);
   const pGrip=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.1,0.06),gunMat);pGrip.position.set(0,-0.04,0);pGrip.rotation.x=-0.2;
   pistolGroup.add(pSlide,pGrip);
   armR.hand.add(pistolGroup);
 
   const rifleGroup=new THREE.Group();
-  const rBarrel=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.055,0.66),gunMat);rBarrel.position.set(0,0.02,-0.24);
-  const rStock=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.09,0.34),woodStockMat);rStock.position.set(0,-0.01,0.16);
+  const rBarrel=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.055,0.66),gunMat);rBarrel.position.set(0,0.02,-0.26);
+  const rStock=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.09,0.34),woodStockMat);rStock.position.set(0,-0.01,0.14);
   rifleGroup.add(rBarrel,rStock);rifleGroup.visible=false;
   armR.hand.add(rifleGroup);
 
@@ -648,10 +637,10 @@ window.onerror=function(msg,url,line){
     const tornMat=new THREE.MeshStandardMaterial({color:isClicker?0x362b25:0x343a32,roughness:0.92,emissive:0x000000});
 
     const torso=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.92,0.38),tornMat);
-    torso.position.set(0,1.22,0.06);torso.rotation.x=isClicker?0.22:0.32;torso.castShadow=true;
+    torso.position.set(0,1.22,0.04);torso.rotation.x=-0.18;torso.castShadow=true;
 
     const headPivot=new THREE.Group();
-    headPivot.position.set(0,1.88,0.2);
+    headPivot.position.set(0,1.88,-0.14);
 
     const lowerHead=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.22,0.36),skinMat);
     lowerHead.position.y=-0.08;lowerHead.castShadow=true;headPivot.add(lowerHead);
@@ -665,44 +654,47 @@ window.onerror=function(msg,url,line){
       mats.push(fungMat1,fungMat2,darkSporeMat);
 
       const fPlateL=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.38,0.32),fungMat1);
-      fPlateL.position.set(-0.16,0.16,0.05);fPlateL.rotation.z=0.32;fPlateL.rotation.y=-0.15;fPlateL.castShadow=true;
+      fPlateL.position.set(-0.16,0.16,-0.04);fPlateL.rotation.z=0.32;fPlateL.rotation.y=0.15;fPlateL.castShadow=true;
       headPivot.add(fPlateL);
 
       const fPlateR=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.38,0.32),fungMat1);
-      fPlateR.position.set(0.16,0.16,0.05);fPlateR.rotation.z=-0.32;fPlateR.rotation.y=0.15;fPlateR.castShadow=true;
+      fPlateR.position.set(0.16,0.16,-0.04);fPlateR.rotation.z=-0.32;fPlateR.rotation.y=-0.15;fPlateR.castShadow=true;
       headPivot.add(fPlateR);
 
       const crest=new THREE.Mesh(new THREE.DodecahedronGeometry(0.24,0),fungMat2);
-      crest.position.set(0,0.34,0.02);crest.castShadow=true;headPivot.add(crest);
+      crest.position.set(0,0.34,-0.02);crest.castShadow=true;headPivot.add(crest);
 
       const clickerMouth=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.065,0.03),new THREE.MeshBasicMaterial({color:0x290707}));
-      clickerMouth.position.set(0,-0.1,0.185);headPivot.add(clickerMouth);
+      clickerMouth.position.set(0,-0.1,-0.185);headPivot.add(clickerMouth);
 
       const shoulderFungL=new THREE.Mesh(new THREE.DodecahedronGeometry(0.18,0),fungMat1);
-      shoulderFungL.position.set(-0.35,1.52,0.1);torso.add(shoulderFungL);
+      shoulderFungL.position.set(-0.35,1.52,-0.06);torso.add(shoulderFungL);
       const shoulderFungR=new THREE.Mesh(new THREE.DodecahedronGeometry(0.18,0),fungMat1);
-      shoulderFungR.position.set(0.35,1.52,0.1);torso.add(shoulderFungR);
+      shoulderFungR.position.set(0.35,1.52,-0.06);torso.add(shoulderFungR);
     }else{
       const rHead=new THREE.Mesh(new THREE.SphereGeometry(0.18,12,10),skinMat);
       rHead.position.set(0,0.1,0);rHead.castShadow=true;headPivot.add(rHead);
 
-      addFaceFeatures(headPivot,{
+      const rFace=new THREE.Group();
+      rFace.rotation.y=Math.PI;
+      addFaceFeatures(rFace,{
         eyeY:0.12,eyeSpread:0.062,eyeZ:0.165,
         irisColor:0xb91c1c,browColor:0x3f2318,lipColor:0x7f1d1d,
         mouthY:0.02,mouthW:0.085,mouthH:0.028,openMouth:true,
         browTilt:-0.2,skinColor:skinHex
       });
+      headPivot.add(rFace);
 
       const infectionMark=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.11,0.16),new THREE.MeshStandardMaterial({color:0x6b3a24}));
-      infectionMark.position.set(0,0.21,0.12);headPivot.add(infectionMark);
+      infectionMark.position.set(0,0.21,-0.12);headPivot.add(infectionMark);
     }
 
     g.add(torso,headPivot);
 
     const legL=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.78,0.24),tornMat);legL.position.set(-0.18,0.39,0);
     const legR=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.78,0.24),tornMat);legR.position.set(0.18,0.39,0);
-    const armL=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.68,0.17),skinMat);armL.position.set(-0.42,1.24,0.34);armL.rotation.x=-0.65;
-    const armR=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.68,0.17),skinMat);armR.position.set(0.42,1.24,0.34);armR.rotation.x=-0.65;
+    const armL=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.68,0.17),skinMat);armL.position.set(-0.42,1.24,-0.24);armL.rotation.x=-0.55;
+    const armR=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.68,0.17),skinMat);armR.position.set(0.42,1.24,-0.24);armR.rotation.x=-0.55;
     g.add(legL,legR,armL,armR);
 
     g.position.set(x,0,z);scene.add(g);
@@ -740,7 +732,7 @@ window.onerror=function(msg,url,line){
     if(msg)showBanner(msg,1200);
   }
 
-  function canOccupy(x,z,r=0.45){
+  function canOccupy(x,z,r=0.52){
     for(let i=0;i<colliders.length;i++){
       const b=colliders[i];
       if(x+r>b.minX&&x-r<b.maxX&&z+r>b.minZ&&z-r<b.maxZ)return false;
@@ -777,6 +769,16 @@ window.onerror=function(msg,url,line){
     if(inf.hp<=0){
       inf.alive=false;scene.remove(inf.mesh);updateInfectedCount();
     }
+  }
+
+  function findInfectedFromObject(obj){
+    let cur=obj;
+    while(cur){
+      const found=infected.find(i=>i.alive&&i.mesh===cur);
+      if(found)return found;
+      cur=cur.parent;
+    }
+    return null;
   }
 
   const raycaster=new THREE.Raycaster();
@@ -834,8 +836,7 @@ window.onerror=function(msg,url,line){
     let endPoint=raycaster.ray.origin.clone().addScaledVector(raycaster.ray.direction,w.range);
     if(hits.length>0&&hits[0].distance<=w.range){
       endPoint=hits[0].point.clone();
-      const hitObj=hits[0].object;
-      const inf=infected.find(i=>i.alive&&(i.mesh===hitObj||hitObj.parent===i.mesh));
+      const inf=findInfectedFromObject(hits[0].object);
       if(inf)applyDamage(inf,w.dmg,weaponIdx===1?0.85:0.45,weaponIdx===1?0.6:0.3);
     }
     spawnShotTracer(muzzleWorld,endPoint,weaponIdx===1?0xffb703:0xfff3b0);
@@ -926,23 +927,24 @@ window.onerror=function(msg,url,line){
       playerGroup.position.set(px,py,pz);
       playerGroup.rotation.y=yaw;
       playerGroup.scale.y=stealth?0.76:1.0;
-      headPivot.rotation.x=-pitch*0.45;
+      headPivot.rotation.x=pitch*0.45;
       legL.rotation.x=Math.sin(walkPhase)*0.55;
       legR.rotation.x=-Math.sin(walkPhase)*0.55;
 
+      // Braços erguidos apontando para -Z (frente da personagem)
       if(meleeSwing>0){
-        armR.pivot.rotation.x=1.65-meleeSwing*1.15;
+        armR.pivot.rotation.x=-1.65+meleeSwing*1.15;
         armR.pivot.rotation.y=-0.35;
-        armL.pivot.rotation.x=0.5;
+        armL.pivot.rotation.x=-0.5;
       }else if(weaponIdx===1){
-        armR.pivot.rotation.x=1.35;
+        armR.pivot.rotation.x=-1.35;
         armR.pivot.rotation.y=-0.15;
-        armL.pivot.rotation.x=1.28;
+        armL.pivot.rotation.x=-1.28;
         armL.pivot.rotation.y=0.42;
       }else{
-        armR.pivot.rotation.x=aiming?1.45:1.25-Math.sin(walkPhase)*0.08;
+        armR.pivot.rotation.x=aiming?-1.45:-1.25+Math.sin(walkPhase)*0.08;
         armR.pivot.rotation.y=-0.08;
-        armL.pivot.rotation.x=0.22+Math.sin(walkPhase)*0.22;
+        armL.pivot.rotation.x=-0.22-Math.sin(walkPhase)*0.22;
         armL.pivot.rotation.y=0;
       }
 
@@ -950,8 +952,15 @@ window.onerror=function(msg,url,line){
       camera.fov+=((aiming?46:64)-camera.fov)*Math.min(1,dt*12);
       camera.updateProjectionMatrix();
 
-      const camDist=aiming?2.6:4.8;
-      const sideOffset=aiming?0.95:0.55;
+      // Câmera em 3ª pessoa com recuo seguro se houver parede atrás
+      let camDist=aiming?2.4:4.5;
+      const sideOffset=aiming?0.85:0.45;
+      while(camDist>1.1){
+        const testX=px - fx*camDist + rx*sideOffset;
+        const testZ=pz - fz*camDist + rz*sideOffset;
+        if(canOccupy(testX,testZ,0.25))break;
+        camDist-=0.4;
+      }
       const targetCamX=px - fx*camDist + rx*sideOffset;
       const targetCamY=py + (stealth?1.54:2.22) + Math.sin(pitch)*1.4;
       const targetCamZ=pz - fz*camDist + rz*sideOffset;
@@ -994,10 +1003,11 @@ window.onerror=function(msg,url,line){
         inf.phase+=dt*(inf.alerted?13:7);
         inf.legL.rotation.x=Math.sin(inf.phase)*0.6;
         inf.legR.rotation.x=-Math.sin(inf.phase)*0.6;
-        inf.armL.rotation.x=-0.65+Math.sin(inf.phase)*0.35;
-        inf.armR.rotation.x=-0.65-Math.sin(inf.phase)*0.35;
+        inf.armL.rotation.x=-0.55+Math.sin(inf.phase)*0.35;
+        inf.armR.rotation.x=-0.55-Math.sin(inf.phase)*0.35;
         inf.mesh.position.set(inf.x,0,inf.z);
-        inf.mesh.lookAt(inf.x+moveDx,0,inf.z+moveDz);
+        // Frente do infectado é -Z local: Math.atan2(-moveDx, -moveDz) alinha -Z ao vetor (moveDx, moveDz)
+        inf.mesh.rotation.y=Math.atan2(-moveDx,-moveDz);
 
         inf.atkCd-=dt;
         if(dist<1.55&&inf.atkCd<=0){

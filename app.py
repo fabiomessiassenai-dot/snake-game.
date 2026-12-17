@@ -1,7 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="TLOU2 Cidade 3D | Ruas e Interiores", page_icon="🌿", layout="wide")
+st.set_page_config(page_title="TLOU2 Cidade 3D | Clickers Detalhados", page_icon="🌿", layout="wide")
 st.markdown(
     "<style>.block-container{padding:0!important;margin:0!important;max-width:100%!important;}#MainMenu,footer,header,[data-testid='stToolbar'],[data-testid='stDecoration'],[data-testid='stStatusWidget']{display:none!important;visibility:hidden!important;}.stApp{background:#0c1110;overflow:hidden;}</style>",
     unsafe_allow_html=True,
@@ -42,8 +42,8 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 <div id="banner"></div>
 <button id="fsBtn" type="button">TELA CHEIA [F]</button>
 <div id="overlay">
-  <h1>TLOU2 — CIDADE E QUARTEIRÕES ABANDONADOS</h1>
-  <p>Avenidas, calçadas, casas e lojas com interior acessível, carros abandonados, postes, musgo, Runners e Clickers.<br>
+  <h1>TLOU2 — ESTALADORES E CORREDORES</h1>
+  <p>Estaladores com cabeça fúngica fendida e pústulas, Runners agressivos, casas e lojas acessíveis por dentro.<br>
   <b>1 / 2 / 3 / Scroll</b>: Pistola, Rifle ou Faca &nbsp;|&nbsp; <b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Câmera<br>
   <b>C / Ctrl</b>: Furtivo &nbsp;|&nbsp; <b>Q</b>: Modo Escuta &nbsp;|&nbsp; <b>Botão Direito / X</b>: Mirar &nbsp;|&nbsp; <b>Clique / Espaço</b>: Atirar / Golpear</p>
   <button id="btn" type="button">ENTRAR NA CIDADE</button>
@@ -194,15 +194,12 @@ window.onerror=function(msg,url,line){
     return m;
   }
 
-  // Calçadas elevadas formando quarteirões nas ruas
   function addSidewalkBlock(x,z,w,d){
     const slab=new THREE.Mesh(new THREE.BoxGeometry(w,0.14,d),sidewalkMat);
     slab.position.set(x,0.07,z);slab.receiveShadow=true;scene.add(slab);
   }
 
-  // Casas e lojas acessíveis por dentro com porta frontal, marquise/telhado e móveis
   function addBuilding(cx,cz,w,h,d,colorHex,isShop=false,rotY=0){
-    const group=new THREE.Group();
     const wMat=new THREE.MeshStandardMaterial({
       map:makeFacadeTex(colorHex,isShop),
       bumpMap:makeFacadeTex(colorHex,isShop),
@@ -211,7 +208,6 @@ window.onerror=function(msg,url,line){
     });
     const t=0.45,doorGap=3.4,sideW=(w-doorGap)/2;
 
-    // Cria paredes sólidas no mundo aplicando rotação em Y
     function placeWall(lx,ly,lz,bw,bh,bd,collide=true,mat=wMat){
       const cos=Math.cos(rotY),sin=Math.sin(rotY);
       const wx=cx+lx*cos+lz*sin;
@@ -223,21 +219,16 @@ window.onerror=function(msg,url,line){
       if(collide)addCollider(wx,wz,effW,effD);
     }
 
-    // Traseira, esquerda, direita
     placeWall(0,h/2,-d/2,w,h,t,true);
     placeWall(-w/2,h/2,0,t,h,d,true);
     placeWall(w/2,h/2,0,t,h,d,true);
-    // Frente com abertura de porta
     placeWall(-doorGap/2-sideW/2,h/2,d/2,sideW,h,t,true);
     placeWall(doorGap/2+sideW/2,h/2,d/2,sideW,h,t,true);
     placeWall(0,h-0.55,d/2,doorGap,1.1,t,false);
 
-    // Janelas nas laterais
     placeWall(-w/2-0.03,h*0.56,-d*0.15,0.12,1.2,1.3,false,winMat);
     placeWall(w/2+0.03,h*0.56,d*0.12,0.12,1.2,1.3,false,winMat);
 
-    // Telhado ou marquise de loja
-    const cos=Math.cos(rotY),sin=Math.sin(rotY);
     const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*0.76,1.8,4),roofMat);
     roof.rotation.y=Math.PI/4+rotY;roof.position.set(cx,h+0.9,cz);roof.castShadow=true;scene.add(roof);
 
@@ -251,9 +242,8 @@ window.onerror=function(msg,url,line){
       placeWall(-2.0,0.45,d*0.15,1.5,0.9,0.9,true,trimMat);
     }
 
-    // Vegetação/hera encostada
     const ivy=new THREE.Mesh(new THREE.DodecahedronGeometry(1.4,1),vineMat);
-    ivy.position.set(cx+(-w/2+0.5)*cos+(d/2+0.4)*sin,1.05,cz-(-w/2+0.5)*sin+(d/2+0.4)*cos);
+    ivy.position.set(cx+(-w/2+0.5)*Math.cos(rotY)+(d/2+0.4)*Math.sin(rotY),1.05,cz-(-w/2+0.5)*Math.sin(rotY)+(d/2+0.4)*Math.cos(rotY));
     ivy.castShadow=true;scene.add(ivy);
   }
 
@@ -297,7 +287,6 @@ window.onerror=function(msg,url,line){
     addCollider(x,z,1.1*scale,1.1*scale);
   }
 
-  // Tufos de vegetação pela cidade
   for(let i=0;i<140;i++){
     const gx=(Math.random()-0.5)*(CITY_HALF*1.82);
     const gz=(Math.random()-0.5)*(CITY_HALF*1.82);
@@ -308,18 +297,15 @@ window.onerror=function(msg,url,line){
     tuft.position.set(gx,0.18,gz);tuft.rotation.y=Math.random()*Math.PI*2;scene.add(tuft);
   }
 
-  // Limites externos da cidade
   addWallSeg(0,3,-CITY_HALF,CITY_HALF*2,6,2,mossBushMat,true);
   addWallSeg(0,3,CITY_HALF,CITY_HALF*2,6,2,mossBushMat,true);
   addWallSeg(-CITY_HALF,3,0,2,6,CITY_HALF*2,mossBushMat,true);
   addWallSeg(CITY_HALF,3,0,2,6,CITY_HALF*2,mossBushMat,true);
 
-  // Calçadas dos quarteirões (deixando avenidas livres em X=0, Z=0 e ruas em ±34)
   [[-18,-18],[18,-18],[-18,18],[18,18],[-54,-18],[54,-18],[-54,18],[54,18],[-18,-54],[18,-54],[-18,54],[18,54]].forEach(b=>{
     addSidewalkBlock(b[0],b[1],22,22);
   });
 
-  // Casas e lojas com interior acessível espalhadas pelos quarteirões
   addBuilding(-18,-20,10.5,4.4,9.5,"#7f6a52",false,0);
   addBuilding(18,-20,11.5,4.4,9.5,"#6d5d4b",true,0);
   addBuilding(-18,20,11.0,4.4,9.5,"#7a654e",true,Math.PI);
@@ -335,21 +321,19 @@ window.onerror=function(msg,url,line){
   addBuilding(-18,56,11.5,4.6,9.5,"#725f4a",true,Math.PI);
   addBuilding(18,56,10.5,4.4,9.5,"#7e6953",false,Math.PI);
 
-  // Carros abandonados nas ruas/avenidas
   addAbandonedCar(-6,-14,0.12);
   addAbandonedCar(6,24,-0.08);
   addAbandonedCar(-34,-8,Math.PI/2+0.06);
   addAbandonedCar(34,10,-Math.PI/2-0.05);
   addAbandonedCar(5,-44,0.04);
 
-  // Postes de rua e árvores
   [[-7,-24],[7,-24],[-7,24],[7,24],[-27,-7],[-27,7],[27,-7],[27,7],[-41,-26],[41,-26],[-41,26],[41,26]].forEach((p,idx)=>{
     addStreetLamp(p[0],p[1],idx%2===0?0:Math.PI);
   });
   addTree(-9,-9,1.2);addTree(9,-9,1.1);addTree(-9,9,1.15);addTree(9,9,1.25);
   addTree(-26,-38,1.2);addTree(26,-38,1.1);addTree(-26,38,1.15);addTree(26,38,1.2);
 
-  // Personagem em 3ª pessoa com camisa cinza e pegada correta das armas
+  // Ellie em 3ª pessoa
   const playerGroup=new THREE.Group();
   const greyShirtMat=new THREE.MeshStandardMaterial({color:0x7c8280,roughness:0.84});
   const skinMat=new THREE.MeshStandardMaterial({color:0xe3bc9f,roughness:0.66});
@@ -476,39 +460,68 @@ window.onerror=function(msg,url,line){
     weaponIdx=idx;reloading=false;syncWeaponUI();
   }
 
+  // Infectados com visual fúngico detalhado de TLOU (Clicker com rosto fendido e pústulas)
   function createInfected(kind,x,z){
     const isClicker=kind==="clicker";
     const g=new THREE.Group();
-    const skinMat=new THREE.MeshStandardMaterial({color:isClicker?0x685c52:0x756a5d,roughness:0.86,emissive:0x000000});
-    const tornMat=new THREE.MeshStandardMaterial({color:isClicker?0x382e28:0x323b34,roughness:0.92,emissive:0x000000});
+    const skinMat=new THREE.MeshStandardMaterial({color:isClicker?0x6c6258:0x786c5e,roughness:0.86,emissive:0x000000});
+    const tornMat=new THREE.MeshStandardMaterial({color:isClicker?0x362b25:0x343a32,roughness:0.92,emissive:0x000000});
 
     const torso=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.92,0.38),tornMat);
-    torso.position.set(0,1.22,0.06);torso.rotation.x=isClicker?0.2:0.32;torso.castShadow=true;
-    const head=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.38,0.38),skinMat);
-    head.position.set(0,1.88,0.22);head.castShadow=true;
+    torso.position.set(0,1.22,0.06);torso.rotation.x=isClicker?0.22:0.32;torso.castShadow=true;
+
+    const headPivot=new THREE.Group();
+    headPivot.position.set(0,1.88,0.2);
+    
+    const lowerHead=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.22,0.36),skinMat);
+    lowerHead.position.y=-0.08;lowerHead.castShadow=true;headPivot.add(lowerHead);
+
+    const mats=[skinMat,tornMat];
+
+    if(isClicker){
+      const fungMat1=new THREE.MeshStandardMaterial({color:0x965c34,roughness:0.75,emissive:0x1a0800});
+      const fungMat2=new THREE.MeshStandardMaterial({color:0xd9822b,roughness:0.68,emissive:0x220c00});
+      const darkSporeMat=new THREE.MeshStandardMaterial({color:0x543219,roughness:0.85});
+      mats.push(fungMat1,fungMat2,darkSporeMat);
+
+      // Crânio partido ao meio em leque central fúngico
+      const fPlateL=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.38,0.32),fungMat1);
+      fPlateL.position.set(-0.16,0.16,0.05);fPlateL.rotation.z=0.32;fPlateL.rotation.y=-0.15;fPlateL.castShadow=true;
+      headPivot.add(fPlateL);
+
+      const fPlateR=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.38,0.32),fungMat1);
+      fPlateR.position.set(0.16,0.16,0.05);fPlateR.rotation.z=-0.32;fPlateR.rotation.y=0.15;fPlateR.castShadow=true;
+      headPivot.add(fPlateR);
+
+      // Pústulas fúngicas e coroa de fungo superior
+      const crest=new THREE.Mesh(new THREE.DodecahedronGeometry(0.24,0),fungMat2);
+      crest.position.set(0,0.34,0.02);crest.castShadow=true;headPivot.add(crest);
+
+      const sporeL=new THREE.Mesh(new THREE.SphereGeometry(0.13,6,6),darkSporeMat);
+      sporeL.position.set(-0.12,0.26,0.18);headPivot.add(sporeL);
+      const sporeR=new THREE.Mesh(new THREE.SphereGeometry(0.13,6,6),darkSporeMat);
+      sporeR.position.set(0.12,0.26,0.18);headPivot.add(sporeR);
+
+      // Crescimento fúngico nos ombros
+      const shoulderFungL=new THREE.Mesh(new THREE.DodecahedronGeometry(0.18,0),fungMat1);
+      shoulderFungL.position.set(-0.35,1.52,0.1);torso.add(shoulderFungL);
+      const shoulderFungR=new THREE.Mesh(new THREE.DodecahedronGeometry(0.18,0),fungMat1);
+      shoulderFungR.position.set(0.35,1.52,0.1);torso.add(shoulderFungR);
+    } else {
+      // Runner: cabeça humana deformada com pústulas menores na testa
+      const rHead=new THREE.Mesh(new THREE.SphereGeometry(0.18,10,10),skinMat);
+      rHead.position.set(0,0.1,0);rHead.castShadow=true;headPivot.add(rHead);
+      const infectionMark=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.12,0.16),new THREE.MeshStandardMaterial({color:0x6b3a24}));
+      infectionMark.position.set(0,0.18,0.12);headPivot.add(infectionMark);
+    }
+
+    g.add(torso,headPivot);
+
     const legL=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.78,0.24),tornMat);legL.position.set(-0.18,0.39,0);
     const legR=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.78,0.24),tornMat);legR.position.set(0.18,0.39,0);
     const armL=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.68,0.17),skinMat);armL.position.set(-0.42,1.24,0.34);armL.rotation.x=-0.65;
     const armR=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.68,0.17),skinMat);armR.position.set(0.42,1.24,0.34);armR.rotation.x=-0.65;
-    g.add(torso,head,legL,legR,armL,armR);
-    const mats=[skinMat,tornMat];
-
-    if(isClicker){
-      const fungusMat=new THREE.MeshStandardMaterial({color:0x9c6644,roughness:0.78,emissive:0x000000});
-      const darkFungusMat=new THREE.MeshStandardMaterial({color:0x6f452b,roughness:0.84,emissive:0x000000});
-      mats.push(fungusMat,darkFungusMat);
-      const plates=[
-        [0,2.1,0.25,0.52,0.26,0.48,fungusMat],
-        [0.18,1.95,0.36,0.26,0.22,0.24,fungusMat],
-        [-0.17,1.96,0.35,0.24,0.22,0.24,fungusMat],
-        [0.02,1.86,0.42,0.28,0.2,0.2,darkFungusMat]
-      ];
-      plates.forEach(p=>{
-        const f=new THREE.Mesh(new THREE.DodecahedronGeometry(p[3]*0.65,0),p[6]);
-        f.scale.set(p[3]/0.65,p[4]/0.65,p[5]/0.65);
-        f.position.set(p[0],p[1],p[2]);f.castShadow=true;g.add(f);
-      });
-    }
+    g.add(legL,legR,armL,armR);
 
     g.position.set(x,0,z);scene.add(g);
     return {

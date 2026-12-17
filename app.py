@@ -1,7 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="TLOU2 Subúrbio 3D | Armas e Corpo a Corpo", page_icon="🌿", layout="wide")
+st.set_page_config(page_title="TLOU2 Bairro 3D | Interiores e Armas", page_icon="🌿", layout="wide")
 st.markdown(
     "<style>.block-container{padding:0!important;margin:0!important;max-width:100%!important;}#MainMenu,footer,header,[data-testid='stToolbar'],[data-testid='stDecoration'],[data-testid='stStatusWidget']{display:none!important;visibility:hidden!important;}.stApp{background:#0c1110;overflow:hidden;}</style>",
     unsafe_allow_html=True,
@@ -30,7 +30,7 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 #banner{position:fixed;top:36%;left:50%;transform:translate(-50%,-50%);background:rgba(11,15,14,.92);border:1px solid rgba(163,177,138,.55);color:#e9edc9;padding:14px 32px;border-radius:8px;font-size:24px;font-weight:900;pointer-events:none;z-index:15;display:none;text-align:center}
 #overlay{position:fixed;inset:0;background:rgba(11,15,14,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f8fafc;z-index:20;text-align:center;padding:18px}
 #overlay h1{font-size:34px;color:#dad7cd;letter-spacing:1.5px}
-#overlay p{color:#a3b18a;font-size:14px;line-height:1.65;max-width:780px}
+#overlay p{color:#a3b18a;font-size:14px;line-height:1.65;max-width:790px}
 #btn{background:#a3b18a;color:#0c1110;border:none;padding:13px 40px;font-size:18px;font-weight:900;border-radius:6px;cursor:pointer}
 #btn:hover{background:#ccd5ae}
 </style>
@@ -42,10 +42,11 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 <div id="banner"></div>
 <button id="fsBtn" type="button">TELA CHEIA [F]</button>
 <div id="overlay">
-  <h1>TLOU2 — SUBÚRBIO TOMADO PELO MUSGO</h1>
-  <p><b>1</b>: Pistola &nbsp;|&nbsp; <b>2</b>: Rifle de Caça &nbsp;|&nbsp; <b>3</b>: Faca / Corpo a Corpo (ataque furtivo por trás em <b>C</b>)<br>
-  <b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Câmera &nbsp;|&nbsp; <b>Q</b>: Modo Escuta &nbsp;|&nbsp; <b>Botão Direito</b>: Mirar &nbsp;|&nbsp; <b>Clique</b>: Atirar / Golpear</p>
-  <button id="btn" type="button">ENTRAR NA CIDADE</button>
+  <h1>TLOU2 — BAIRRO E LOJAS ABANDONADAS</h1>
+  <p>Mapa expandido com casas e lojas acessíveis por dentro, postes de rua, musgo, furtividade, Runners e Clickers.<br>
+  <b>1 / 2 / 3 / Scroll</b>: Pistola, Rifle ou Faca &nbsp;|&nbsp; <b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Câmera<br>
+  <b>C / Ctrl</b>: Furtivo &nbsp;|&nbsp; <b>Q</b>: Modo Escuta &nbsp;|&nbsp; <b>Botão Direito / X</b>: Mirar &nbsp;|&nbsp; <b>Clique / Espaço</b>: Atirar / Golpear</p>
+  <button id="btn" type="button">EXPLORAR O BAIRRO</button>
 </div>
 <div id="reticle"></div>
 <div id="hud">
@@ -56,7 +57,7 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
   </div>
   <div id="listenTag">MODO ESCUTA ATIVO</div>
   <div id="botLeft">✚ <span id="hpVal">100</span></div>
-  <div id="controlsTip"><b>1/2/3 / Scroll</b>: Armas &nbsp;|&nbsp; <b>WASD</b>: Mover &nbsp;|&nbsp; <b>C</b>: Furtivo &nbsp;|&nbsp; <b>Q</b>: Escuta &nbsp;|&nbsp; <b>Clique</b>: Atirar / Golpear</div>
+  <div id="controlsTip"><b>1/2/3</b>: Armas &nbsp;|&nbsp; <b>WASD</b>: Mover &nbsp;|&nbsp; <b>C</b>: Furtivo &nbsp;|&nbsp; <b>Q</b>: Escuta &nbsp;|&nbsp; <b>Clique</b>: Atirar / Golpear</div>
   <div id="botRight"><div id="weapName">PISTOLA</div><span id="ammoVal">12</span> / <span id="resVal">36</span></div>
 </div>
 </div>
@@ -95,43 +96,44 @@ window.onerror=function(msg,url,line){
   function makeOvergrownRoadTex(){
     const c=document.createElement("canvas");c.width=256;c.height=256;const x=c.getContext("2d");
     x.fillStyle="#28302b";x.fillRect(0,0,256,256);
-    for(let i=0;i<3000;i++){
+    for(let i=0;i<3200;i++){
       const r=Math.random();
-      x.fillStyle=r<0.42?"rgba(68,98,52,0.36)":(r<0.72?"rgba(45,58,48,0.3)":"rgba(16,20,18,0.28)");
+      x.fillStyle=r<0.44?"rgba(68,98,52,0.36)":(r<0.74?"rgba(45,58,48,0.3)":"rgba(16,20,18,0.28)");
       x.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*4,2+Math.random()*4);
     }
     x.strokeStyle="rgba(18,22,19,0.55)";x.lineWidth=1.5;
-    for(let i=0;i<14;i++){
+    for(let i=0;i<16;i++){
       x.beginPath();let cx=Math.random()*256,cy=Math.random()*256;x.moveTo(cx,cy);
       for(let s=0;s<4;s++){cx+=(Math.random()-0.5)*36;cy+=(Math.random()-0.5)*36;x.lineTo(cx,cy);}
       x.stroke();
     }
-    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(22,22);return t;
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(30,30);return t;
   }
 
-  function makeMossyHouseTex(baseHex){
+  function makeMossyWallTex(baseHex){
     const c=document.createElement("canvas");c.width=256;c.height=256;const x=c.getContext("2d");
     x.fillStyle=baseHex;x.fillRect(0,0,256,256);
     x.strokeStyle="rgba(18,22,18,0.42)";x.lineWidth=2;
     for(let y=0;y<256;y+=16){x.beginPath();x.moveTo(0,y);x.lineTo(256,y);x.stroke();}
-    const grad=x.createLinearGradient(0,256,0,65);
-    grad.addColorStop(0,"rgba(52,86,40,0.78)");
+    const grad=x.createLinearGradient(0,256,0,55);
+    grad.addColorStop(0,"rgba(52,86,40,0.8)");
     grad.addColorStop(0.55,"rgba(68,98,52,0.34)");
     grad.addColorStop(1,"rgba(52,86,40,0)");
     x.fillStyle=grad;x.fillRect(0,0,256,256);
-    for(let i=0;i<380;i++){
+    for(let i=0;i<360;i++){
       x.fillStyle=Math.random()<0.62?"rgba(64,96,48,0.28)":"rgba(28,34,26,0.24)";
-      x.fillRect(Math.random()*256,95+Math.random()*161,4+Math.random()*8,3+Math.random()*6);
+      x.fillRect(Math.random()*256,90+Math.random()*166,4+Math.random()*8,3+Math.random()*6);
     }
     return new THREE.CanvasTexture(c);
   }
 
+  const MAP_HALF=68;
   const scene=new THREE.Scene();
   scene.background=new THREE.Color(0x273530);
-  scene.fog=new THREE.FogExp2(0x2a3933,0.013);
+  scene.fog=new THREE.FogExp2(0x2a3933,0.011);
 
   const {vw,vh}=getViewportSize();
-  const camera=new THREE.PerspectiveCamera(64,vw/vh,0.1,170);
+  const camera=new THREE.PerspectiveCamera(64,vw/vh,0.1,190);
   const renderer=new THREE.WebGLRenderer({antialias:true});
   renderer.setSize(vw,vh);
   renderer.shadowMap.enabled=true;
@@ -140,17 +142,17 @@ window.onerror=function(msg,url,line){
   renderer.toneMappingExposure=1.06;
   root.appendChild(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xb7c9b0,0x1a221c,0.94));
+  scene.add(new THREE.HemisphereLight(0xb7c9b0,0x1a221c,0.95));
   const sun=new THREE.DirectionalLight(0xe6edd8,1.18);
-  sun.position.set(24,38,20);sun.castShadow=true;
+  sun.position.set(32,48,26);sun.castShadow=true;
   sun.shadow.mapSize.width=1024;sun.shadow.mapSize.height=1024;
-  sun.shadow.camera.left=-48;sun.shadow.camera.right=48;
-  sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;
+  sun.shadow.camera.left=-65;sun.shadow.camera.right=65;
+  sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;
   scene.add(sun);
 
   const roadTex=makeOvergrownRoadTex();
   const ground=new THREE.Mesh(
-    new THREE.PlaneGeometry(96,96),
+    new THREE.PlaneGeometry(MAP_HALF*2,MAP_HALF*2),
     new THREE.MeshStandardMaterial({map:roadTex,bumpMap:roadTex,bumpScale:0.07,roughness:0.9})
   );
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
@@ -160,113 +162,125 @@ window.onerror=function(msg,url,line){
   const winMat=new THREE.MeshStandardMaterial({color:0x10171a,roughness:0.22,metalness:0.45});
   const mossBushMat=new THREE.MeshStandardMaterial({color:0x3b6332,roughness:0.9});
   const vineMat=new THREE.MeshStandardMaterial({color:0x4b773c,roughness:0.85});
-  const boxes=[];
+  const poleMat=new THREE.MeshStandardMaterial({color:0x2a3135,metalness:0.65,roughness:0.45});
+  const signMat=new THREE.MeshStandardMaterial({color:0x594a3c,roughness:0.82});
+  const colliders=[];
 
   function addCollider(x,z,bw,bd){
-    boxes.push({minX:x-bw/2,maxX:x+bw/2,minZ:z-bd/2,maxZ:z+bd/2});
+    colliders.push({minX:x-bw/2,maxX:x+bw/2,minZ:z-bd/2,maxZ:z+bd/2});
   }
 
-  for(let i=0;i<55;i++){
-    const gx=(Math.random()-0.5)*84;
-    const gz=(Math.random()-0.5)*84;
-    const tuft=new THREE.Mesh(
-      new THREE.ConeGeometry(0.35+Math.random()*0.45,0.35+Math.random()*0.4,5),
-      Math.random()<0.5?mossBushMat:vineMat
-    );
-    tuft.position.set(gx,0.16,gz);
-    tuft.rotation.y=Math.random()*Math.PI*2;
-    scene.add(tuft);
+  // Paredes sólidas para permitir entrada por portas largas
+  function addWallSeg(x,y,z,bw,bh,bd,mat,collide=true){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),mat);
+    m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);
+    if(collide)addCollider(x,z,bw,bd);
   }
 
-  function addAbandonedHouse(x,z,wHouse,hHouse,dHouse,woodColor,rotY=0){
-    const house=new THREE.Group();
-    const wallMat=new THREE.MeshStandardMaterial({
-      map:makeMossyHouseTex(woodColor),
-      bumpMap:makeMossyHouseTex(woodColor),
-      bumpScale:0.06,
+  // Casa ou loja acessível por dentro (porta de 3.2m na frente + telhado e móveis internos)
+  function addEnterableBuilding(cx,cz,w,h,d,woodHex,isShop=false){
+    const wMat=new THREE.MeshStandardMaterial({
+      map:makeMossyWallTex(woodHex),
+      bumpMap:makeMossyWallTex(woodHex),
+      bumpScale:0.05,
       roughness:0.88
     });
+    const t=0.45;
+    const doorGap=3.2;
+    const sideW=(w-doorGap)/2;
 
-    const body=new THREE.Mesh(new THREE.BoxGeometry(wHouse,hHouse,dHouse),wallMat);
-    body.position.y=hHouse/2;body.castShadow=true;body.receiveShadow=true;house.add(body);
+    // Parede traseira, esquerda e direita
+    addWallSeg(cx,h/2,cz-d/2,w,h,t,wMat,true);
+    addWallSeg(cx-w/2,h/2,cz,t,h,d,wMat,true);
+    addWallSeg(cx+w/2,h/2,cz,t,h,d,wMat,true);
 
-    const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(wHouse,dHouse)*0.78,2.2,4),roofMat);
-    roof.rotation.y=Math.PI/4;
-    roof.position.y=hHouse+1.1;roof.castShadow=true;house.add(roof);
+    // Parede frontal com abertura de porta ao centro
+    addWallSeg(cx-doorGap/2-sideW/2,h/2,cz+d/2,sideW,h,t,wMat,true);
+    addWallSeg(cx+doorGap/2+sideW/2,h/2,cz+d/2,sideW,h,t,wMat,true);
+    addWallSeg(cx,h-0.55,cz+d/2,doorGap,1.1,t,wMat,false);
 
-    const porchDepth=1.6;
-    const porchFloor=new THREE.Mesh(new THREE.BoxGeometry(wHouse*0.92,0.22,porchDepth),trimMat);
-    porchFloor.position.set(0,0.11,dHouse/2+porchDepth/2);porchFloor.receiveShadow=true;house.add(porchFloor);
+    // Teto/telhado alto para não bloquear visão e permitir entrar
+    const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*0.76,1.9,4),roofMat);
+    roof.rotation.y=Math.PI/4;roof.position.set(cx,h+0.95,cz);roof.castShadow=true;scene.add(roof);
 
-    const porchRoof=new THREE.Mesh(new THREE.BoxGeometry(wHouse*0.95,0.18,porchDepth+0.25),roofMat);
-    porchRoof.position.set(0,2.55,dHouse/2+porchDepth/2);porchRoof.castShadow=true;house.add(porchRoof);
+    // Placa externa da loja ou varanda de casa
+    if(isShop){
+      addWallSeg(cx,h+0.35,cz+d/2+0.25,w*0.75,0.75,0.22,signMat,false);
+      // Balcão interno da loja
+      addWallSeg(cx-1.6,0.55,cz-1.4,3.2,1.1,0.9,trimMat,true);
+    }else{
+      // Mesa/sofá interno da casa
+      addWallSeg(cx+1.5,0.45,cz-1.2,2.2,0.9,1.0,trimMat,true);
+    }
 
-    [-wHouse*0.4,0,wHouse*0.4].forEach(px=>{
-      const post=new THREE.Mesh(new THREE.BoxGeometry(0.18,2.45,0.18),trimMat);
-      post.position.set(px,1.32,dHouse/2+porchDepth-0.15);post.castShadow=true;house.add(post);
-    });
+    // Hera/musgo na fachada
+    const ivy=new THREE.Mesh(new THREE.DodecahedronGeometry(1.35,1),vineMat);
+    ivy.position.set(cx-w/2+0.6,1.0,cz+d/2+0.4);ivy.castShadow=true;scene.add(ivy);
+  }
 
-    [-wHouse*0.24,wHouse*0.24].forEach(wx=>{
-      const frame=new THREE.Mesh(new THREE.BoxGeometry(1.32,1.42,0.14),trimMat);
-      frame.position.set(wx,hHouse*0.58,dHouse/2+0.03);house.add(frame);
-      const win=new THREE.Mesh(new THREE.BoxGeometry(1.12,1.22,0.18),winMat);
-      win.position.set(wx,hHouse*0.58,dHouse/2+0.04);house.add(win);
-    });
-
-    const ivy1=new THREE.Mesh(new THREE.DodecahedronGeometry(1.5,1),vineMat);
-    ivy1.position.set(-wHouse*0.42,1.15,dHouse/2+0.55);ivy1.castShadow=true;house.add(ivy1);
-    const ivy2=new THREE.Mesh(new THREE.DodecahedronGeometry(1.25,1),mossBushMat);
-    ivy2.position.set(wHouse*0.44,0.9,dHouse/2+0.45);ivy2.castShadow=true;house.add(ivy2);
-
-    house.position.set(x,0,z);
-    house.rotation.y=rotY;
-    scene.add(house);
-
-    const cos=Math.abs(Math.cos(rotY)),sin=Math.abs(Math.sin(rotY));
-    addCollider(x,z,wHouse*cos+dHouse*sin,wHouse*sin+dHouse*cos);
+  function addStreetLamp(x,z){
+    const g=new THREE.Group();
+    const post=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.14,4.8,8),poleMat);
+    post.position.y=2.4;post.castShadow=true;g.add(post);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.1,0.1),poleMat);
+    arm.position.set(0.45,4.75,0);g.add(arm);
+    const bulb=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.12,0.22),new THREE.MeshStandardMaterial({color:0xfde68a,emissive:0xd97706,emissiveIntensity:0.45}));
+    bulb.position.set(0.88,4.68,0);g.add(bulb);
+    g.position.set(x,0,z);scene.add(g);
+    addCollider(x,z,0.45,0.45);
   }
 
   function addOvergrownTree(x,z,scale=1){
     const tree=new THREE.Group();
     const trunk=new THREE.Mesh(
-      new THREE.CylinderGeometry(0.32*scale,0.52*scale,3.5*scale,8),
+      new THREE.CylinderGeometry(0.32*scale,0.52*scale,3.6*scale,8),
       new THREE.MeshStandardMaterial({color:0x3d3126,roughness:0.95})
     );
-    trunk.position.y=1.75*scale;trunk.castShadow=true;tree.add(trunk);
-
-    const crown1=new THREE.Mesh(new THREE.DodecahedronGeometry(2.5*scale,1),mossBushMat);
-    crown1.position.y=4.2*scale;crown1.castShadow=true;tree.add(crown1);
-
-    const crown2=new THREE.Mesh(new THREE.DodecahedronGeometry(1.85*scale,1),vineMat);
-    crown2.position.set(1.1*scale,3.6*scale,0.7*scale);crown2.castShadow=true;tree.add(crown2);
-
+    trunk.position.y=1.8*scale;trunk.castShadow=true;tree.add(trunk);
+    const c1=new THREE.Mesh(new THREE.DodecahedronGeometry(2.6*scale,1),mossBushMat);
+    c1.position.y=4.3*scale;c1.castShadow=true;tree.add(c1);
+    const c2=new THREE.Mesh(new THREE.DodecahedronGeometry(1.9*scale,1),vineMat);
+    c2.position.set(1.1*scale,3.7*scale,0.7*scale);c2.castShadow=true;tree.add(c2);
     tree.position.set(x,0,z);scene.add(tree);
     addCollider(x,z,1.1*scale,1.1*scale);
   }
 
-  function addLowCover(x,z,bw,bh,bd){
-    const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),mossBushMat);
-    m.position.set(x,bh/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);
-    addCollider(x,z,bw,bd);
+  // Tufos de vegetação pelo bairro inteiro
+  for(let i=0;i<90;i++){
+    const gx=(Math.random()-0.5)*(MAP_HALF*1.75);
+    const gz=(Math.random()-0.5)*(MAP_HALF*1.75);
+    const tuft=new THREE.Mesh(
+      new THREE.ConeGeometry(0.35+Math.random()*0.48,0.35+Math.random()*0.42,5),
+      Math.random()<0.5?mossBushMat:vineMat
+    );
+    tuft.position.set(gx,0.16,gz);tuft.rotation.y=Math.random()*Math.PI*2;scene.add(tuft);
   }
 
-  addLowCover(0,-46,96,6,2);addLowCover(0,46,96,6,2);
-  addLowCover(-46,0,2,6,96);addLowCover(46,0,2,6,96);
+  // Cercas limítrofes do mapa
+  addWallSeg(0,3,-MAP_HALF,MAP_HALF*2,6,2,mossBushMat,true);
+  addWallSeg(0,3,MAP_HALF,MAP_HALF*2,6,2,mossBushMat,true);
+  addWallSeg(-MAP_HALF,3,0,2,6,MAP_HALF*2,mossBushMat,true);
+  addWallSeg(MAP_HALF,3,0,2,6,MAP_HALF*2,mossBushMat,true);
 
-  addAbandonedHouse(-24,-22,9.5,4.8,8.5,"#7f6a52",0.15);
-  addAbandonedHouse(24,-20,10.0,5.2,8.5,"#6d5d4b",-0.12);
-  addAbandonedHouse(-25,14,9.0,4.6,8.0,"#7a654e",0.08);
-  addAbandonedHouse(25,16,9.5,5.0,8.2,"#655849",-0.18);
-  addAbandonedHouse(0,-34,11.0,5.4,8.0,"#74614c",0);
+  // Casas e lojas acessíveis por dentro
+  addEnterableBuilding(-26,-24,11,4.4,10,"#7f6a52",false);
+  addEnterableBuilding(26,-22,12,4.4,10,"#6d5d4b",true);
+  addEnterableBuilding(-28,16,11,4.4,10,"#7a654e",true);
+  addEnterableBuilding(28,18,11,4.4,10,"#655849",false);
+  addEnterableBuilding(0,-42,13,4.6,10,"#74614c",true);
+  addEnterableBuilding(-38,-2,10,4.2,9,"#7c6750",false);
+  addEnterableBuilding(38,-4,10,4.2,9,"#6c5c49",true);
 
-  addOvergrownTree(-11,-10,1.15);
-  addOvergrownTree(12,-8,1.05);
-  addOvergrownTree(-10,18,1.2);
-  addOvergrownTree(11,20,1.0);
-  addLowCover(-5,8,3.6,1.15,1.4);
-  addLowCover(6,-14,4.0,1.2,1.5);
+  // Postes de rua, árvores e caixotes
+  [[-10,-12],[10,-12],[-10,12],[10,12],[-20,-34],[20,-34],[-20,30],[20,30]].forEach(p=>addStreetLamp(p[0],p[1]));
+  addOvergrownTree(-14,-2,1.2);
+  addOvergrownTree(14,4,1.1);
+  addOvergrownTree(-15,28,1.25);
+  addOvergrownTree(16,-30,1.15);
+  addWallSeg(-5,0.55,10,2.4,1.1,1.2,mossBushMat,true);
+  addWallSeg(6,0.55,-16,2.6,1.1,1.2,mossBushMat,true);
 
-  // Personagem refeita com proporções mais naturais e camisa cinza (estilo Ellie em TLOU2)
+  // Personagem em 3ª pessoa com camisa cinza e pegada correta das armas
   const playerGroup=new THREE.Group();
   const greyShirtMat=new THREE.MeshStandardMaterial({color:0x7c8280,roughness:0.84});
   const skinMat=new THREE.MeshStandardMaterial({color:0xe3bc9f,roughness:0.66});
@@ -288,28 +302,15 @@ window.onerror=function(msg,url,line){
   headPivot.position.set(0,1.68,0.02);
   const headMesh=new THREE.Mesh(new THREE.SphereGeometry(0.165,12,10),skinMat);
   headMesh.scale.set(0.92,1.06,0.96);headMesh.position.y=0.14;headMesh.castShadow=true;headPivot.add(headMesh);
-
   const hairCap=new THREE.Mesh(new THREE.SphereGeometry(0.175,12,10),hairMat);
   hairCap.scale.set(0.96,1.04,1.04);hairCap.position.set(0,0.16,-0.01);headPivot.add(hairCap);
-
-  const bangL=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.11,0.08),hairMat);
-  bangL.position.set(-0.08,0.22,0.14);bangL.rotation.x=-0.2;headPivot.add(bangL);
-  const bangR=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.11,0.08),hairMat);
-  bangR.position.set(0.08,0.22,0.14);bangR.rotation.x=-0.2;headPivot.add(bangR);
-
   const bun=new THREE.Mesh(new THREE.SphereGeometry(0.085,8,8),hairMat);
   bun.position.set(0,0.14,-0.17);headPivot.add(bun);
   playerGroup.add(headPivot);
 
-  // Mochila de sobrevivência
   const pack=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.52,0.18),packMat);
   pack.position.set(0,1.28,-0.22);pack.castShadow=true;playerGroup.add(pack);
-  const strapL=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.5,0.31),packMat);
-  strapL.position.set(-0.16,1.28,-0.02);playerGroup.add(strapL);
-  const strapR=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.5,0.31),packMat);
-  strapR.position.set(0.16,1.28,-0.02);playerGroup.add(strapR);
 
-  // Pernas articuladas
   function makeLeg(xPos){
     const pivot=new THREE.Group();pivot.position.set(xPos,0.78,0);
     const thigh=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.4,0.18),jeansMat);
@@ -322,51 +323,57 @@ window.onerror=function(msg,url,line){
   }
   const legL=makeLeg(-0.13),legR=makeLeg(0.13);
 
-  // Braços articulados + modelos das 3 armas (Pistola, Rifle, Faca)
   function makeArm(xPos){
     const pivot=new THREE.Group();pivot.position.set(xPos,1.5,0);
-    const sleeve=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.26,0.14),greyShirtMat);
-    sleeve.position.y=-0.12;sleeve.castShadow=true;pivot.add(sleeve);
-    const forearm=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.32,0.12),skinMat);
-    forearm.position.y=-0.38;forearm.castShadow=true;pivot.add(forearm);
-    return pivot;
+    const sleeve=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.24,0.14),greyShirtMat);
+    sleeve.position.y=-0.11;sleeve.castShadow=true;pivot.add(sleeve);
+    const forearm=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.28,0.12),skinMat);
+    forearm.position.y=-0.34;forearm.castShadow=true;pivot.add(forearm);
+    const hand=new THREE.Group();hand.position.set(0,-0.48,0.02);pivot.add(hand);
+    return {pivot,hand};
   }
   const armL=makeArm(-0.31),armR=makeArm(0.31);
-  playerGroup.add(armL,armR);
+  playerGroup.add(armL.pivot,armR.pivot);
 
+  // Armas orientadas para +Z (frente da personagem)
   const gunMat=new THREE.MeshStandardMaterial({color:0x1b2026,metalness:0.7,roughness:0.32});
   const woodStockMat=new THREE.MeshStandardMaterial({color:0x5b3a24,roughness:0.78});
   const bladeMat=new THREE.MeshStandardMaterial({color:0xcbd5e1,metalness:0.85,roughness:0.22});
 
-  const pistolMesh=new THREE.Mesh(new THREE.BoxGeometry(0.055,0.08,0.26),gunMat);
-  pistolMesh.position.set(0,-0.52,0.14);armR.add(pistolMesh);
+  const pistolGroup=new THREE.Group();
+  const pSlide=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.065,0.24),gunMat);pSlide.position.set(0,0.02,0.08);
+  const pGrip=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.1,0.06),gunMat);pGrip.position.set(0,-0.04,0);pGrip.rotation.x=0.2;
+  pistolGroup.add(pSlide,pGrip);
+  armR.hand.add(pistolGroup);
 
   const rifleGroup=new THREE.Group();
-  const rBarrel=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.06,0.62),gunMat);rBarrel.position.set(0,-0.52,0.28);
-  const rStock=new THREE.Mesh(new THREE.BoxGeometry(0.065,0.1,0.32),woodStockMat);rStock.position.set(0,-0.54,-0.12);
-  rifleGroup.add(rBarrel,rStock);rifleGroup.visible=false;armR.add(rifleGroup);
+  const rBarrel=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.055,0.66),gunMat);rBarrel.position.set(0,0.02,0.24);
+  const rStock=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.09,0.34),woodStockMat);rStock.position.set(0,-0.01,-0.16);
+  rifleGroup.add(rBarrel,rStock);rifleGroup.visible=false;
+  armR.hand.add(rifleGroup);
 
-  const knifeMesh=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.05,0.28),bladeMat);
-  knifeMesh.position.set(0,-0.52,0.16);knifeMesh.visible=false;armR.add(knifeMesh);
+  const knifeGroup=new THREE.Group();
+  const kHilt=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.04,0.11),woodStockMat);kHilt.position.set(0,0,0.03);
+  const kBlade=new THREE.Mesh(new THREE.BoxGeometry(0.018,0.042,0.22),bladeMat);kBlade.position.set(0,0,0.19);
+  knifeGroup.add(kHilt,kBlade);knifeGroup.visible=false;
+  armR.hand.add(knifeGroup);
 
-  // Clarão visível no cano da arma
   const muzzleFlash=new THREE.Mesh(
-    new THREE.SphereGeometry(0.14,8,8),
+    new THREE.SphereGeometry(0.13,8,8),
     new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.9})
   );
   muzzleFlash.visible=false;scene.add(muzzleFlash);
-
   scene.add(playerGroup);
 
   let infected=[],tracers=[];
   let hp=100,reloading=false,playing=false,roundOver=false,aiming=false,stealth=false,listenMode=false;
-  let weaponIdx=0; // 0: Pistola, 1: Rifle, 2: Faca
+  let weaponIdx=0;
   const weapons=[
-    {name:"PISTOLA",ammo:12,maxAmmo:12,reserve:36,dmg:45,cd:210,range:46},
-    {name:"RIFLE DE CAÇA",ammo:5,maxAmmo:5,reserve:15,dmg:95,cd:520,range:62},
-    {name:"FACA (CORPO A CORPO)",ammo:99,maxAmmo:99,reserve:99,dmg:50,cd:340,range:2.6}
+    {name:"PISTOLA",ammo:12,maxAmmo:12,reserve:36,dmg:45,cd:210,range:48},
+    {name:"RIFLE DE CAÇA",ammo:5,maxAmmo:5,reserve:15,dmg:95,cd:520,range:65},
+    {name:"FACA (CORPO A CORPO)",ammo:99,maxAmmo:99,reserve:99,dmg:50,cd:340,range:2.7}
   ];
-  let px=0,pz=28,py=0,yaw=0,pitch=0.14,walkPhase=0,lastShot=0,meleeSwing=0,flashTimer=0;
+  let px=0,pz=36,py=0,yaw=0,pitch=0.14,walkPhase=0,lastShot=0,meleeSwing=0,flashTimer=0;
   let keys={},lastMX=null,lastMY=null,locked=false;
 
   const AudioCtx=window.AudioContext||window.webkitAudioContext;let actx=null;
@@ -391,9 +398,9 @@ window.onerror=function(msg,url,line){
     weapName.textContent=w.name;
     if(weaponIdx===2){ammoVal.textContent="∞";resVal.textContent="FACA";}
     else{ammoVal.textContent=w.ammo;resVal.textContent=w.reserve;}
-    pistolMesh.visible=(weaponIdx===0);
+    pistolGroup.visible=(weaponIdx===0);
     rifleGroup.visible=(weaponIdx===1);
-    knifeMesh.visible=(weaponIdx===2);
+    knifeGroup.visible=(weaponIdx===2);
   }
 
   function selectWeapon(idx){
@@ -409,18 +416,12 @@ window.onerror=function(msg,url,line){
 
     const torso=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.92,0.38),tornMat);
     torso.position.set(0,1.22,0.06);torso.rotation.x=isClicker?0.2:0.32;torso.castShadow=true;
-
     const head=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.38,0.38),skinMat);
     head.position.set(0,1.88,0.22);head.castShadow=true;
-
     const legL=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.78,0.24),tornMat);legL.position.set(-0.18,0.39,0);
     const legR=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.78,0.24),tornMat);legR.position.set(0.18,0.39,0);
-
-    const armL=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.68,0.17),skinMat);
-    armL.position.set(-0.42,1.24,0.34);armL.rotation.x=-0.65;
-    const armR=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.68,0.17),skinMat);
-    armR.position.set(0.42,1.24,0.34);armR.rotation.x=-0.65;
-
+    const armL=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.68,0.17),skinMat);armL.position.set(-0.42,1.24,0.34);armL.rotation.x=-0.65;
+    const armR=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.68,0.17),skinMat);armR.position.set(0.42,1.24,0.34);armR.rotation.x=-0.65;
     g.add(torso,head,legL,legR,armL,armR);
     const mats=[skinMat,tornMat];
 
@@ -432,9 +433,7 @@ window.onerror=function(msg,url,line){
         [0,2.1,0.25,0.52,0.26,0.48,fungusMat],
         [0.18,1.95,0.36,0.26,0.22,0.24,fungusMat],
         [-0.17,1.96,0.35,0.24,0.22,0.24,fungusMat],
-        [0.02,1.86,0.42,0.28,0.2,0.2,darkFungusMat],
-        [-0.28,1.58,0.16,0.22,0.18,0.2,darkFungusMat],
-        [0.28,1.56,0.16,0.22,0.18,0.2,darkFungusMat]
+        [0.02,1.86,0.42,0.28,0.2,0.2,darkFungusMat]
       ];
       plates.forEach(p=>{
         const f=new THREE.Mesh(new THREE.DodecahedronGeometry(p[3]*0.65,0),p[6]);
@@ -455,7 +454,7 @@ window.onerror=function(msg,url,line){
     remCount.textContent=alive;
     if(playing&&!roundOver&&alive===0){
       roundOver=true;
-      showBanner("RUA SEGURA — Próxima Ondada...",1400);
+      showBanner("BAIRRO SEGURO — Nova Ondada...",1400);
       setTimeout(()=>resetEncounter(),1400);
     }
   }
@@ -468,19 +467,19 @@ window.onerror=function(msg,url,line){
     weapons[1].ammo=5;weapons[1].reserve=15;
     weaponIdx=0;syncWeaponUI();
     hpVal.textContent=hp;
-    px=0;pz=28;py=0;yaw=0;pitch=0.14;
+    px=0;pz=36;py=0;yaw=0;pitch=0.14;
     const spawns=[
-      ["runner",-16,-18],["runner",16,-16],["runner",-6,-28],
-      ["clicker",5,-26],["clicker",-18,6],["clicker",18,6]
+      ["runner",-18,-20],["runner",18,-18],["runner",-8,-36],["runner",26,-22],
+      ["clicker",6,-36],["clicker",-26,16],["clicker",28,18]
     ];
     spawns.forEach(s=>infected.push(createInfected(s[0],s[1],s[2])));
     updateInfectedCount();
     if(msg)showBanner(msg,1200);
   }
 
-  function canOccupy(x,z,r=0.48){
-    for(let i=0;i<boxes.length;i++){
-      const b=boxes[i];
+  function canOccupy(x,z,r=0.45){
+    for(let i=0;i<colliders.length;i++){
+      const b=colliders[i];
       if(x+r>b.minX&&x-r<b.maxX&&z+r>b.minZ&&z-r<b.maxZ)return false;
     }
     return true;
@@ -498,8 +497,7 @@ window.onerror=function(msg,url,line){
   }
 
   function spawnShotTracer(startPos,endPos,colorHex=0xffe680){
-    const pts=[startPos.clone(),endPos.clone()];
-    const geo=new THREE.BufferGeometry().setFromPoints(pts);
+    const geo=new THREE.BufferGeometry().setFromPoints([startPos.clone(),endPos.clone()]);
     const mat=new THREE.LineBasicMaterial({color:colorHex,transparent:true,opacity:1});
     const line=new THREE.Line(geo,mat);
     scene.add(line);
@@ -524,7 +522,6 @@ window.onerror=function(msg,url,line){
     const w=weapons[weaponIdx];
     if(!playing||roundOver||reloading||now-lastShot<w.cd)return;
 
-    // Arma corpo a corpo (Faca + combate TLOU2)
     if(weaponIdx===2){
       lastShot=now;meleeSwing=1.0;
       sfx(290,0.12,"sawtooth",0.18);
@@ -539,7 +536,6 @@ window.onerror=function(msg,url,line){
         if(dist<=w.range){
           const dot=(dx/(dist||1))*fx+(dz/(dist||1))*fz;
           if(dot>0.2){
-            // Ataque furtivo por trás em modo furtivo causa eliminação imediata
             const behindPlayer=Math.sin(yaw)*Math.sin(inf.dir)+Math.cos(yaw)*Math.cos(inf.dir)>0.35;
             if(stealth&&behindPlayer){
               applyDamage(inf,999,0.2,0.6);
@@ -553,19 +549,18 @@ window.onerror=function(msg,url,line){
       return;
     }
 
-    // Armas de fogo com tiro visível
     if(w.ammo<=0){reload();return;}
     lastShot=now;w.ammo--;syncWeaponUI();
     if(w.ammo===0)reload();
 
     sfx(weaponIdx===1?135:210,weaponIdx===1?0.18:0.11,"sawtooth",0.24);
     infected.forEach(inf=>{
-      if(inf.alive&&Math.hypot(inf.x-px,inf.z-pz)<42)inf.alerted=true;
+      if(inf.alive&&Math.hypot(inf.x-px,inf.z-pz)<44)inf.alerted=true;
     });
 
     const muzzleWorld=new THREE.Vector3();
     if(weaponIdx===1)rBarrel.getWorldPosition(muzzleWorld);
-    else pistolMesh.getWorldPosition(muzzleWorld);
+    else pSlide.getWorldPosition(muzzleWorld);
     muzzleFlash.position.copy(muzzleWorld);
     muzzleFlash.visible=true;flashTimer=0.05;
 
@@ -585,7 +580,7 @@ window.onerror=function(msg,url,line){
 
   btn.addEventListener("click",function(){
     playing=true;ov.style.display="none";hud.style.display="block";ret.style.display="block";
-    lastMX=null;lastMY=null;resetEncounter("HILLCREST — FURTIVIDADE ATIVA");
+    lastMX=null;lastMY=null;resetEncounter("BAIRRO DE SEATTLE — EXPLORAÇÃO ATIVA");
     lockScreenAndPointer();resizeViewport();window.focus();
   });
   fsBtn.addEventListener("click",function(){lockScreenAndPointer();resizeViewport();window.focus();});
@@ -654,7 +649,7 @@ window.onerror=function(msg,url,line){
       if(keys["d"]){mx+=rx;mz+=rz;}
       if(keys["a"]){mx-=rx;mz-=rz;}
       const len=Math.hypot(mx,mz);
-      const speed=stealth?3.4:7.2;
+      const speed=stealth?3.5:7.4;
       if(len>0){
         mx=(mx/len)*speed*dt;mz=(mz/len)*speed*dt;
         walkPhase+=dt*(stealth?6:11);
@@ -671,8 +666,25 @@ window.onerror=function(msg,url,line){
       headPivot.rotation.x=-pitch*0.45;
       legL.rotation.x=Math.sin(walkPhase)*0.55;
       legR.rotation.x=-Math.sin(walkPhase)*0.55;
-      armL.rotation.x=-0.18-Math.sin(walkPhase)*0.25;
-      armR.rotation.x=meleeSwing>0?(-1.55+meleeSwing*1.1):(aiming?-1.1:(weaponIdx===2?-0.65:-0.45+Math.sin(walkPhase)*0.2));
+
+      // Braço direito e esquerdo alinhados para a frente (+Z no local do personagem)
+      if(meleeSwing>0){
+        armR.pivot.rotation.x=-1.65+meleeSwing*1.15;
+        armR.pivot.rotation.y=-0.35;
+        armL.pivot.rotation.x=-0.5;
+      }else if(weaponIdx===1){
+        // Rifle apoiado com as duas mãos à frente
+        armR.pivot.rotation.x=-1.35;
+        armR.pivot.rotation.y=-0.15;
+        armL.pivot.rotation.x=-1.28;
+        armL.pivot.rotation.y=0.42;
+      }else{
+        // Pistola ou faca empunhadas para a frente
+        armR.pivot.rotation.x=aiming?-1.45:-1.25+Math.sin(walkPhase)*0.08;
+        armR.pivot.rotation.y=-0.08;
+        armL.pivot.rotation.x=-0.22-Math.sin(walkPhase)*0.22;
+        armL.pivot.rotation.y=0;
+      }
 
       modeLabel.textContent=meleeSwing>0?"CORPO A CORPO":(aiming?"MIRANDO":(stealth?"FURTIVO":"MOVENDO"));
       camera.fov+=((aiming?46:64)-camera.fov)*Math.min(1,dt*12);
@@ -691,7 +703,7 @@ window.onerror=function(msg,url,line){
         if(!inf.alive)return;
         const dx=px-inf.x,dz=pz-inf.z;
         const dist=Math.hypot(dx,dz)||1;
-        const detectRange=stealth?5.2:15.5;
+        const detectRange=stealth?5.2:16.5;
         if(dist<detectRange)inf.alerted=true;
 
         inf.mats.forEach(m=>{

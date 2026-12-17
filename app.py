@@ -1,7 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="Pega-Pega 3D | Caçador Espelho", page_icon="🏃", layout="wide")
+st.set_page_config(page_title="Pega-Pega 3D | NPC Inteligente", page_icon="🏃", layout="wide")
 st.markdown(
     "<style>.block-container{padding:0!important;margin:0!important;max-width:100%!important;}#MainMenu,footer,header,[data-testid='stToolbar'],[data-testid='stDecoration'],[data-testid='stStatusWidget']{display:none!important;visibility:hidden!important;}.stApp{background:#090d16;overflow:hidden;}</style>",
     unsafe_allow_html=True,
@@ -41,8 +41,8 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 <div id="banner"></div>
 <button id="fsBtn" type="button">TELA CHEIA [F]</button>
 <div id="overlay">
-  <h1>PEGA-PEGA 3D — CAÇADOR ESPELHO</h1>
-  <p>O NPC caça você na <b>mesma velocidade</b> e com <b>as mesmas habilidades</b> (pulo, wall-jump e passar por baixo) por <b>2:00</b>!<br>
+  <h1>PEGA-PEGA 3D — NPC INTELIGENTE</h1>
+  <p>O NPC desvia de paredes, pula obstáculos, faz wall-jump e passa por baixo na <b>mesma velocidade</b> que você por <b>2:00</b>!<br>
   <b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Olhar &nbsp;|&nbsp; <b>Espaço</b>: Pular / <b>Wall-Jump</b><br>
   <b>C / Ctrl / S / ↓</b>: Passar por baixo &nbsp;|&nbsp; <b>F</b>: Tela Cheia</p>
   <button id="btn" type="button">COMEÇAR (2:00)</button>
@@ -154,7 +154,6 @@ window.onerror=function(msg,url,line){
   addBox(28,2.42,-10,8,2.35,1.5,duckMat,false,1.25,false,true);
   addBox(0,2.42,24,9,2.35,1.5,duckMat,false,1.25,false,true);
 
-  // NPC Caçador Espelho (mesma velocidade e habilidades do jogador)
   const botGroup=new THREE.Group();
   const botBody=new THREE.Mesh(new THREE.BoxGeometry(0.85,1.2,0.52),new THREE.MeshStandardMaterial({color:0xdc2626,roughness:0.6}));
   botBody.position.y=1.2;botBody.castShadow=true;
@@ -178,6 +177,7 @@ window.onerror=function(msg,url,line){
   let yaw=0,pitch=0,vy=0,vx=0,vz=0,onGround=true,crouching=false,nearWallNormal=null;
   let keys={},lastMX=null,lastMY=null,locked=false;
   let botX=0,botZ=-28,botY=0,botVy=0,botVx=0,botVz=0,botOnGround=true,botCrouching=false,botNearWall=null,botPhase=0,botJumpCd=0.35;
+  let botSteerX=0,botSteerZ=-1,botStuckTimer=0,botLastCheckX=0,botLastCheckZ=0,botCheckTimer=0;
 
   const AudioCtx=window.AudioContext||window.webkitAudioContext;let actx=null;
   function sfx(freq,dur,type="sine",vol=0.14){
@@ -206,6 +206,7 @@ window.onerror=function(msg,url,line){
     camera.position.set(0,1.75,28);
     yaw=0;pitch=0;vy=0;vx=0;vz=0;onGround=true;crouching=false;
     botX=0;botZ=-28;botY=0;botVy=0;botVx=0;botVz=0;botOnGround=true;botCrouching=false;botJumpCd=0.35;
+    botSteerX=0;botSteerZ=1;botStuckTimer=0;botLastCheckX=botX;botLastCheckZ=botZ;botCheckTimer=0;
     botGroup.position.set(botX,botY,botZ);botGroup.scale.set(1,1,1);
     if(msg)showBanner(msg,1300);
   }
@@ -261,34 +262,72 @@ window.onerror=function(msg,url,line){
     }
   }
 
-  function updateBotMirrorAI(dt){
+  function chooseSmartDirection(x,footY,z,toX,toZ,h){
+    const baseAngle=Math.atan2(toX-x,toZ-z);
+    const offsets=[0,0.32,-0.32,0.65,-0.65,1.0,-1.0,1.45,-1.45,2.2,-2.2,Math.PI];
+    let bestScore=-Infinity,bestDx=Math.sin(baseAngle),bestDz=Math.cos(baseAngle);
+
+    for(let i=0;i<offsets.length;i++){
+      const ang=baseAngle+offsets[i];
+      const dx=Math.sin(ang),dz=Math.cos(ang);
+      const nearFree=canOccupy(x+dx*1.15,footY,z+dz*1.15,h,0.52);
+      const midFree=canOccupy(x+dx*2.35,footY,z+dz*2.35,h,0.52);
+      const farFree=canOccupy(x+dx*3.5,footY,z+dz*3.5,h,0.52);
+
+      let score=Math.cos(offsets[i])*10;
+      if(nearFree)score+=18; else score-=45;
+      if(midFree)score+=12; else score-=20;
+      if(farFree)score+=6;
+
+      // Leve bônus de desvio se estiver preso há algum tempo
+      if(botStuckTimer>0.35&&Math.abs(offsets[i])>=0.65)score+=14;
+
+      if(score>bestScore){bestScore=score;bestDx=dx;bestDz=dz;}
+    }
+    return {dx:bestDx,dz:bestDz};
+  }
+
+  function updateBotSmartAI(dt){
     const dx=camera.position.x-botX,dz=camera.position.z-botZ;
     const dist=Math.hypot(dx,dz)||1;
-    let dirX=dx/dist,dirZ=dz/dist;
+    const h=botCrouching?0.95:1.75;
 
-    // Verifica se há obstáculo alto ou baixo à frente para usar as mesmas habilidades
+    botCheckTimer+=dt;
+    if(botCheckTimer>=0.45){
+      const moved=Math.hypot(botX-botLastCheckX,botZ-botLastCheckZ);
+      if(moved<0.75)botStuckTimer+=botCheckTimer;
+      else botStuckTimer=Math.max(0,botStuckTimer-0.3);
+      botLastCheckX=botX;botLastCheckZ=botZ;botCheckTimer=0;
+    }
+
+    const chosen=chooseSmartDirection(botX,botY,botZ,camera.position.x,camera.position.z,h);
+    botSteerX+=(chosen.dx-botSteerX)*Math.min(1,dt*12);
+    botSteerZ+=(chosen.dz-botSteerZ)*Math.min(1,dt*12);
+    const sLen=Math.hypot(botSteerX,botSteerZ)||1;
+    const dirX=botSteerX/sLen,dirZ=botSteerZ/sLen;
+
     const lookX=botX+dirX*1.35,lookZ=botZ+dirZ*1.35;
     let needsDuck=false,needsJump=false;
     for(let i=0;i<boxes.length;i++){
       const b=boxes[i];
       if(lookX+0.55>b.minX&&lookX-0.55<b.maxX&&lookZ+0.55>b.minZ&&lookZ-0.55<b.maxZ){
         if(b.isHigh&&botY<b.bottomY+0.6)needsDuck=true;
-        else if(!b.isHigh&&botY<b.topY-0.15)needsJump=true;
+        else if(!b.isHigh&&!b.isWall&&botY<b.topY-0.15)needsJump=true;
       }
     }
     botCrouching=needsDuck;
 
     botJumpCd-=dt;
     if(botJumpCd<=0){
-      if(needsJump&&botOnGround){
-        botVy=JUMP_VEL;botOnGround=false;botCrouching=false;botJumpCd=0.65;
-      }else if(!botOnGround&&(needsJump||dist>3.5)){
+      if((needsJump||botStuckTimer>0.85)&&botOnGround){
+        botVy=JUMP_VEL;botOnGround=false;botCrouching=false;botJumpCd=0.6;
+      }else if(!botOnGround&&(needsJump||botStuckTimer>0.55)){
         const wn=botNearWall||detectWallNormal(botX,botY,botZ,botCrouching);
         if(wn){
           botVy=WALL_JUMP_VEL_Y;
-          botVx=wn.x*WALL_JUMP_IMPULSE*0.85+(dx/dist)*4.5;
-          botVz=wn.z*WALL_JUMP_IMPULSE*0.85+(dz/dist)*4.5;
-          botJumpCd=0.55;
+          botVx=wn.x*WALL_JUMP_IMPULSE*0.9+(dx/dist)*5.0;
+          botVz=wn.z*WALL_JUMP_IMPULSE*0.9+(dz/dist)*5.0;
+          botJumpCd=0.5;botStuckTimer=0;
         }
       }
     }
@@ -296,136 +335,4 @@ window.onerror=function(msg,url,line){
     const spd=botCrouching?CROUCH_SPEED:RUN_SPEED;
     const wishVx=dirX*spd,wishVz=dirZ*spd;
     const accel=botOnGround?18:7;
-    botVx+=(wishVx-botVx)*Math.min(1,dt*accel);
-    botVz+=(wishVz-botVz)*Math.min(1,dt*accel);
-
-    const h=botCrouching?0.95:1.75;
-    const nx=botX+botVx*dt,nz=botZ+botVz*dt;
-    if(canOccupy(nx,botY,botZ,h,0.5))botX=nx; else botVx=0;
-    if(canOccupy(botX,botY,nz,h,0.5))botZ=nz; else botVz=0;
-
-    botVy-=24*dt;
-    botNearWall=detectWallNormal(botX,botY,botZ,botCrouching);
-    if(!botOnGround&&botVy<0&&botNearWall&&botVy<-2.6)botVy=-2.6;
-
-    botY+=botVy*dt;
-    const gY=getFloorHeight(botX,botY+0.25,botZ,0.45);
-    if(botY<=gY){botY=gY;botVy=0;botOnGround=true;}
-    else botOnGround=false;
-
-    botGroup.position.set(botX,botY,botZ);
-    botGroup.scale.y=botCrouching?0.58:1.0;
-    botGroup.lookAt(camera.position.x,botY,camera.position.z);
-    botPhase+=dt*11;
-    botLegL.rotation.x=Math.sin(botPhase)*0.6;
-    botLegR.rotation.x=-Math.sin(botPhase)*0.6;
-  }
-
-  btn.addEventListener("click",function(){
-    playing=true;ov.style.display="none";hud.style.display="block";ch.style.display="block";
-    lastMX=null;lastMY=null;resetRound("ROUND INICIADO — 2:00");
-    lockScreenAndPointer();resizeViewport();window.focus();
-  });
-  fsBtn.addEventListener("click",function(){lockScreenAndPointer();resizeViewport();window.focus();});
-  document.addEventListener("pointerlockchange",function(){locked=document.pointerLockElement===renderer.domElement;});
-  document.addEventListener("fullscreenchange",resizeViewport);
-  document.addEventListener("mousemove",function(e){
-    if(!playing)return;
-    if(locked){yaw-=e.movementX*0.0024;pitch=Math.max(-1.35,Math.min(1.35,pitch-e.movementY*0.0024));}
-    else{
-      if(lastMX!==null){yaw-=(e.clientX-lastMX)*0.0045;pitch=Math.max(-1.35,Math.min(1.35,pitch-(e.clientY-lastMY)*0.0038));}
-      lastMX=e.clientX;lastMY=e.clientY;
-    }
-  });
-  document.addEventListener("mousedown",function(e){if(!playing||e.target===fsBtn)return;if(!locked)lockScreenAndPointer();});
-  document.addEventListener("keydown",function(e){
-    const k=e.key.toLowerCase();keys[k]=true;
-    if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))e.preventDefault();
-    if(k==="f")lockScreenAndPointer();
-    if(k===" "||k==="w"||k==="arrowup")tryJumpOrWallJump();
-    if(k==="c"||k==="control"||k==="s"||k==="arrowdown")crouching=true;
-    if(k==="escape"&&playing&&!document.fullscreenElement){playing=false;ov.style.display="flex";hud.style.display="none";ch.style.display="none";}
-  });
-  document.addEventListener("keyup",function(e){
-    const k=e.key.toLowerCase();keys[k]=false;
-    if(k==="c"||k==="control"||k==="s"||k==="arrowdown"){
-      if(!keys["c"]&&!keys["control"]&&!keys["s"]&&!keys["arrowdown"])crouching=false;
-    }
-  });
-  window.addEventListener("resize",resizeViewport);
-
-  let prev=performance.now();
-  function animate(now){
-    requestAnimationFrame(animate);
-    const dt=Math.min((now-prev)/1000,0.05);prev=now;
-
-    if(playing&&!roundOver){
-      timeLeft-=dt;
-      timerText.textContent=formatTime(timeLeft);
-      if(timeLeft<=20)timerBox.classList.add("urgent");
-
-      if(timeLeft<=0){
-        wins++;winsVal.textContent=wins;roundOver=true;
-        sfx(720,0.25,"triangle",0.18);
-        showBanner("TEMPO ESGOTADO! VOCÊ SOBREVIVEU!",1500);
-        setTimeout(()=>resetRound("PRÓXIMO ROUND — 2:00"),1500);
-        renderer.render(scene,camera);return;
-      }
-
-      if(keys["arrowleft"])yaw+=2.4*dt;
-      if(keys["arrowright"])yaw-=2.4*dt;
-      camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;
-
-      const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
-      let wishX=0,wishZ=0;
-      if(keys["w"]||keys["arrowup"]){wishX+=fx;wishZ+=fz;}
-      if(keys["s"]||keys["arrowdown"]){wishX-=fx;wishZ-=fz;}
-      if(keys["d"]){wishX+=rx;wishZ+=rz;}
-      if(keys["a"]){wishX-=rx;wishZ-=rz;}
-      const wLen=Math.hypot(wishX,wishZ);
-      const spd=crouching?CROUCH_SPEED:RUN_SPEED;
-      if(wLen>0){wishX=(wishX/wLen)*spd;wishZ=(wishZ/wLen)*spd;}
-
-      const accel=onGround?18:7;
-      vx+=(wishX-vx)*Math.min(1,dt*accel);
-      vz+=(wishZ-vz)*Math.min(1,dt*accel);
-
-      const eyeH=crouching?0.95:1.75;
-      let footY=camera.position.y-eyeH;
-
-      const nx=camera.position.x+vx*dt,nz=camera.position.z+vz*dt;
-      if(canOccupy(nx,footY,camera.position.z,eyeH))camera.position.x=nx; else vx=0;
-      if(canOccupy(camera.position.x,footY,nz,eyeH))camera.position.z=nz; else vz=0;
-
-      vy-=24*dt;
-      nearWallNormal=detectWallNormal(camera.position.x,footY,camera.position.z,crouching);
-      if(!onGround&&vy<0&&nearWallNormal&&vy<-2.6)vy=-2.6;
-      statusPill.style.display=(!onGround&&nearWallNormal)?"block":"none";
-
-      footY+=vy*dt;
-      const gY=getFloorHeight(camera.position.x,footY+0.25,camera.position.z);
-      if(footY<=gY){footY=gY;vy=0;onGround=true;}
-      else onGround=false;
-      camera.position.y=footY+(crouching?0.95:1.75);
-
-      updateBotMirrorAI(dt);
-
-      const dLen=Math.hypot(camera.position.x-botX,camera.position.z-botZ);
-      distVal.textContent=dLen.toFixed(1);
-      if(dLen<1.45&&Math.abs(footY-botY)<1.5){
-        roundOver=true;
-        sfx(170,0.32,"sawtooth",0.22);
-        showBanner("O CAÇADOR PEGOU VOCÊ! Reiniciando...",1400);
-        setTimeout(()=>resetRound("ROUND REINICIADO — 2:00"),1400);
-      }
-    }
-
-    renderer.render(scene,camera);
-  }
-  animate(performance.now());
-})();
-</script>
-</body>
-</html>"""
-
-components.html(game_html, height=720)
+    botVx+=(wish

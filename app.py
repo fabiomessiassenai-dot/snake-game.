@@ -1,21 +1,19 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
-# Configuração da página
 st.set_page_config(
-    page_title="Jogo da Cobrinha | Mouse & Touch",
+    page_title="Jogo da Cobrinha | Estilo Google",
     page_icon="🐍",
     layout="centered",
 )
 
-# Estilo limpo para o container do Streamlit
 st.markdown(
     """
     <style>
         .block-container {
             padding-top: 1.5rem;
             padding-bottom: 1rem;
-            max-width: 720px;
+            max-width: 680px;
         }
         h1 {
             text-align: center;
@@ -35,410 +33,547 @@ st.markdown(
 
 st.title("🐍 Jogo da Cobrinha")
 st.markdown(
-    '<p class="subtitle">Mova o mouse (ou deslize o dedo na tela) para guiar a cobrinha</p>',
+    '<p class="subtitle">Use as <strong>setas do teclado</strong> (ou deslize no celular) para mover nos eixos X e Y</p>',
     unsafe_allow_html=True,
 )
 
-# Menu lateral opcional para ajustes iniciais
-with st.sidebar:
-    st.header("ℹ️ Como Jogar")
-    st.markdown(
-        """
-        - **Desktop:** Mova o ponteiro do mouse dentro da arena para direcionar a cobrinha.
-        - **Mobile:** Toque e arraste o dedo na tela.
-        - **Objetivo:** Coma as frutas para crescer, ganhar **+1 ponto**, trocar o tipo de fruta e aumentar a velocidade.
-        - **Fim de jogo:** Ocorre quando a cobrinha colide com o próprio corpo.
-        """
-    )
-    st.divider()
-    atravessar_bordas = st.toggle(
-        "Atravessar bordas da tela",
-        value=True,
-        help="Como o objetivo é encerrar ao colidir com ela mesma, deixar ativado evita bater na parede.",
-    )
-
-# Código HTML + CSS + JavaScript injetado no Streamlit
-game_html = f"""
+game_html = """
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <style>
-    * {{
+    * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
         user-select: none;
         -webkit-user-select: none;
-    }}
-    body {{
+    }
+    body {
         background: transparent;
         display: flex;
         flex-direction: column;
         align-items: center;
-        color: #f8fafc;
+        justify-content: center;
         overflow: hidden;
         padding: 6px;
-    }}
-    .hud {{
+    }
+    .game-container {
         width: 100%;
-        max-width: 600px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: #1e293b;
-        border: 1px solid #334155;
+        max-width: 540px;
         border-radius: 12px;
-        padding: 10px 18px;
-        margin-bottom: 10px;
-        font-size: 16px;
-    }}
-    .hud strong {{
-        color: #10b981;
+        overflow: hidden;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        background: #578a34;
+    }
+    /* Barra superior estilo Google Snake */
+    .header-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #4a752c;
+        padding: 12px 18px;
+        color: #ffffff;
+    }
+    .scores {
+        display: flex;
+        align-items: center;
+        gap: 22px;
         font-size: 20px;
-    }}
-    .hud .speed-badge {{
-        font-size: 13px;
-        color: #cbd5e1;
-        background: #0f172a;
-        padding: 4px 10px;
-        border-radius: 20px;
-        border: 1px solid #334155;
-    }}
-    .arena-wrapper {{
+        font-weight: 700;
+    }
+    .score-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .score-icon {
+        font-size: 22px;
+        line-height: 1;
+    }
+    .sound-btn {
+        background: transparent;
+        border: none;
+        font-size: 22px;
+        cursor: pointer;
+        color: #ffffff;
+        padding: 4px;
+        border-radius: 6px;
+        transition: background 0.2s;
+    }
+    .sound-btn:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+    /* Área do tabuleiro */
+    .board-wrapper {
         position: relative;
         width: 100%;
-        max-width: 600px;
-        aspect-ratio: 4 / 3;
-        border-radius: 14px;
-        overflow: hidden;
-        border: 2px solid #334155;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-        background: #0f172a;
-        touch-action: none; /* Impede rolagem da página no mobile */
-    }}
-    canvas {{
+        aspect-ratio: 17 / 15;
+        background: #578a34;
+        padding: 14px;
+        touch-action: none;
+    }
+    canvas {
         display: block;
         width: 100%;
         height: 100%;
-        cursor: crosshair;
-    }}
-    .overlay {{
+        outline: none;
+        border-radius: 4px;
+    }
+    /* Overlay de Início / Fim de Jogo */
+    .overlay {
         position: absolute;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.88);
+        inset: 14px;
+        background: rgba(0, 0, 0, 0.55);
+        border-radius: 4px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 12px;
+        gap: 16px;
+        color: #ffffff;
         text-align: center;
-        padding: 20px;
-        backdrop-filter: blur(3px);
-    }}
-    .overlay.hidden {{
+        backdrop-filter: blur(2px);
+    }
+    .overlay.hidden {
         display: none;
-    }}
-    .overlay h2 {{
-        font-size: 32px;
-        color: #f8fafc;
-    }}
-    .overlay p {{
-        font-size: 17px;
-        color: #cbd5e1;
-    }}
-    .final-score {{
+    }
+    .overlay h2 {
+        font-size: 30px;
+        font-weight: 700;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+    .overlay-scores {
+        display: flex;
+        gap: 28px;
+        background: #4dc1f9;
+        padding: 14px 28px;
+        border-radius: 12px;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+    }
+    .overlay-score-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
         font-size: 24px;
         font-weight: 700;
-        color: #10b981;
-    }}
-    .btn-restart {{
-        margin-top: 6px;
-        background: #10b981;
-        color: #0f172a;
+    }
+    .btn-play {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #1155cc;
+        color: #ffffff;
         border: none;
-        padding: 12px 28px;
-        font-size: 16px;
+        padding: 12px 32px;
+        font-size: 18px;
         font-weight: 700;
-        border-radius: 10px;
+        border-radius: 8px;
         cursor: pointer;
-        transition: background 0.2s, transform 0.1s;
-    }}
-    .btn-restart:hover {{
-        background: #34d399;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+        transition: background 0.15s, transform 0.1s;
+    }
+    .btn-play:hover {
+        background: #1c64e0;
         transform: translateY(-1px);
-    }}
-    .btn-restart:active {{
+    }
+    .btn-play:active {
         transform: translateY(1px);
-    }}
+    }
+    .hint {
+        font-size: 14px;
+        color: #e2e8f0;
+        margin-top: -6px;
+    }
 </style>
 </head>
 <body>
 
-    <!-- Placar visível desde o início em 0 -->
-    <div class="hud">
-        <div>Placar: <strong id="scoreDisplay">0</strong></div>
-        <div class="speed-badge">Velocidade: <span id="speedDisplay">1.0x</span></div>
+<div class="game-container">
+    <div class="header-bar">
+        <div class="scores">
+            <div class="score-item">
+                <span class="score-icon">🍎</span>
+                <span id="scoreVal">0</span>
+            </div>
+            <div class="score-item">
+                <span class="score-icon">🏆</span>
+                <span id="bestVal">0</span>
+            </div>
+        </div>
+        <button id="soundToggle" class="sound-btn" title="Ativar/Desativar Som">🔊</button>
     </div>
 
-    <!-- Arena sem obstáculos -->
-    <div class="arena-wrapper" id="arenaWrapper">
-        <canvas id="gameCanvas" width="600" height="450"></canvas>
+    <div class="board-wrapper" id="boardWrapper">
+        <canvas id="gameCanvas" width="510" height="450" tabindex="0"></canvas>
 
-        <!-- Tela de Fim de Jogo -->
-        <div id="gameOverOverlay" class="overlay hidden">
-            <h2>Fim de Jogo!</h2>
-            <p>A cobrinha colidiu com o próprio corpo.</p>
-            <div class="final-score">Placar Final: <span id="finalScore">0</span></div>
-            <button id="restartBtn" class="btn-restart">Reiniciar</button>
+        <!-- Tela de Fim de Jogo / Início -->
+        <div id="overlay" class="overlay">
+            <h2 id="overlayTitle">Pronto?</h2>
+            <div id="overlayScores" class="overlay-scores" style="display: none;">
+                <div class="overlay-score-box">
+                    <span>🍎</span>
+                    <span id="finalScore">0</span>
+                </div>
+                <div class="overlay-score-box">
+                    <span>🏆</span>
+                    <span id="finalBest">0</span>
+                </div>
+            </div>
+            <button id="playBtn" class="btn-play">▶ Jogar</button>
+            <p class="hint" id="overlayHint">Pressione qualquer seta ou clique em Jogar</p>
         </div>
     </div>
+</div>
 
 <script>
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
-    const scoreDisplay = document.getElementById("scoreDisplay");
-    const speedDisplay = document.getElementById("speedDisplay");
-    const gameOverOverlay = document.getElementById("gameOverOverlay");
-    const finalScoreEl = document.getElementById("finalScore");
-    const restartBtn = document.getElementById("restartBtn");
+    const scoreVal = document.getElementById("scoreVal");
+    const bestVal = document.getElementById("bestVal");
+    const overlay = document.getElementById("overlay");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlayScores = document.getElementById("overlayScores");
+    const finalScore = document.getElementById("finalScore");
+    const finalBest = document.getElementById("finalBest");
+    const playBtn = document.getElementById("playBtn");
+    const soundToggle = document.getElementById("soundToggle");
 
-    const WRAP_WALLS = {"true" if atravessar_bordas else "false"};
+    // Grade clássica do Google Snake (17 colunas x 15 linhas)
+    const COLS = 17;
+    const ROWS = 15;
+    const CELL = canvas.width / COLS; // 30px
 
-    // Lista de frutas disponíveis (alterna a cada ponto)
-    const FRUITS = ["🍎", "🍌", "🍓", "🍇", "🍊", "🍒", "🍉", "🥝", "🍍"];
+    const COLOR_LIGHT = "#aad751";
+    const COLOR_DARK = "#a2d149";
+    const SNAKE_HEAD_COLOR = "#4673e8";
+    const SNAKE_BODY_COLOR = "#4e7cf6";
 
-    // Parâmetros físicos
-    const HEAD_RADIUS = 10;
-    const BODY_RADIUS = 8.5;
-    const SEGMENT_SPACING = 5; // Distância em px entre segmentos do corpo
-    const BASE_SPEED = 2.6;    // Velocidade inicial
-    const SPEED_INCREMENT = 0.22; // Aumento por fruta
-    const MAX_SPEED = 8.5;
+    const FRUITS = ["🍎", "🍊", "🍓", "🍇", "🍉", "🍒", "🍌", "🥝"];
 
-    let snake = [];       // Lista de pontos {{x, y}}
-    let targetLength = 0; // Quantidade desejada de segmentos
-    let angle = 0;        // Ângulo atual em radianos
-    let targetPos = null; // Posição do mouse/touch
-    let speed = BASE_SPEED;
+    let snake = [];
+    let dir = { x: 1, y: 0 };
+    let directionQueue = [];
+    let food = { x: 12, y: 7, emoji: "🍎" };
     let score = 0;
-    let fruit = {{ x: 0, y: 0, emoji: FRUITS[0], radius: 14 }};
-    let lastFruitIndex = -1;
+    let bestScore = Number(localStorage.getItem("google_snake_best")) || 0;
+    let speedMs = 135; // Velocidade inicial confortável
+    let lastTime = 0;
+    let accumulator = 0;
+    let isRunning = false;
     let isGameOver = false;
-    let animFrameId = null;
+    let soundEnabled = true;
 
-    function initGame() {{
+    bestVal.textContent = bestScore;
+
+    // Áudio sintetizado via Web Audio API (sem arquivos externos)
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playSound(type) {
+        if (!soundEnabled) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === "eat") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+            osc.start(now);
+            osc.stop(now + 0.12);
+        } else if (type === "gameover") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(280, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.35);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+            osc.start(now);
+            osc.stop(now + 0.35);
+        }
+    }
+
+    soundToggle.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
+        canvas.focus();
+    });
+
+    function resetGame() {
+        snake = [
+            { x: 4, y: 7 },
+            { x: 3, y: 7 },
+            { x: 2, y: 7 }
+        ];
+        dir = { x: 1, y: 0 };
+        directionQueue = [];
         score = 0;
-        speed = BASE_SPEED;
+        speedMs = 135;
         isGameOver = false;
-        angle = 0;
+        isRunning = true;
+        accumulator = 0;
+        lastTime = performance.now();
 
-        // Começa pequena no centro da tela
-        const startX = canvas.width / 2;
-        const startY = canvas.height / 2;
-        targetLength = 10;
-        snake = [];
-        for (let i = 0; i < targetLength; i++) {{
-            snake.push({{ x: startX - i * SEGMENT_SPACING, y: startY }});
-        }}
+        scoreVal.textContent = score;
+        overlay.classList.add("hidden");
+        spawnFood();
+        draw();
+        canvas.focus();
+        requestAnimationFrame(gameLoop);
+    }
 
-        targetPos = {{ x: startX + 120, y: startY }};
-        scoreDisplay.textContent = "0";
-        speedDisplay.textContent = "1.0x";
-        gameOverOverlay.classList.add("hidden");
+    function spawnFood() {
+        let valid = false;
+        while (!valid) {
+            const x = Math.floor(Math.random() * COLS);
+            const y = Math.floor(Math.random() * ROWS);
+            valid = !snake.some(s => s.x === x && s.y === y);
+            if (valid) {
+                const emoji = score === 0 ? "🍎" : FRUITS[Math.floor(Math.random() * FRUITS.length)];
+                food = { x, y, emoji };
+            }
+        }
+    }
 
-        spawnFruit();
+    function enqueueDirection(dx, dy) {
+        const lastDir = directionQueue.length > 0 ? directionQueue[directionQueue.length - 1] : dir;
+        // Impede movimento reverso imediato no mesmo eixo
+        if (lastDir.x + dx === 0 && lastDir.y + dy === 0) return;
+        // Evita duplicar a mesma direção na fila
+        if (lastDir.x === dx && lastDir.y === dy) return;
+        if (directionQueue.length < 2) {
+            directionQueue.push({ x: dx, y: dy });
+        }
+    }
 
-        if (animFrameId) cancelAnimationFrame(animFrameId);
-        loop();
-    }}
+    function update() {
+        if (directionQueue.length > 0) {
+            dir = directionQueue.shift();
+        }
 
-    function spawnFruit() {{
-        const margin = 32;
-        let newIndex;
-        // Garante que a nova fruta seja diferente da anterior
-        do {{
-            newIndex = Math.floor(Math.random() * FRUITS.length);
-        }} while (newIndex === lastFruitIndex && FRUITS.length > 1);
-        lastFruitIndex = newIndex;
+        const head = {
+            x: snake[0].x + dir.x,
+            y: snake[0].y + dir.y
+        };
 
-        let x, y, tooClose;
-        do {{
-            x = margin + Math.random() * (canvas.width - margin * 2);
-            y = margin + Math.random() * (canvas.height - margin * 2);
-            tooClose = snake.some(seg => Math.hypot(seg.x - x, seg.y - y) < 30);
-        }} while (tooClose);
+        // Colisão com as bordas do tabuleiro
+        if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
+            return triggerGameOver();
+        }
 
-        fruit = {{
-            x,
-            y,
-            emoji: FRUITS[newIndex],
-            radius: 14
-        }};
-    }}
+        // Colisão com o próprio corpo
+        if (snake.some(s => s.x === head.x && s.y === head.y)) {
+            return triggerGameOver();
+        }
 
-    // Converte coordenadas da tela para o sistema interno do canvas
-    function updatePointerPosition(clientX, clientY) {{
-        const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        targetPos = {{
-            x: (clientX - rect.left) * scaleX,
-            y: (clientY - rect.top) * scaleY
-        }};
-    }}
+        snake.unshift(head);
 
-    // Eventos de Mouse (Desktop)
-    canvas.addEventListener("mousemove", (e) => {{
-        updatePointerPosition(e.clientX, e.clientY);
-    }});
-
-    // Eventos de Touch (Mobile)
-    canvas.addEventListener("touchstart", (e) => {{
-        if (e.touches.length > 0) {{
-            e.preventDefault();
-            updatePointerPosition(e.touches[0].clientX, e.touches[0].clientY);
-        }}
-    }}, {{ passive: false }});
-
-    canvas.addEventListener("touchmove", (e) => {{
-        if (e.touches.length > 0) {{
-            e.preventDefault();
-            updatePointerPosition(e.touches[0].clientX, e.touches[0].clientY);
-        }}
-    }}, {{ passive: false }});
-
-    function triggerGameOver() {{
-        isGameOver = true;
-        finalScoreEl.textContent = score;
-        gameOverOverlay.classList.remove("hidden");
-    }}
-
-    function update() {{
-        if (isGameOver) return;
-
-        const head = snake[0];
-
-        // Calcula o ângulo em direção ao mouse/touch
-        if (targetPos) {{
-            const dx = targetPos.x - head.x;
-            const dy = targetPos.y - head.y;
-            if (Math.hypot(dx, dy) > 8) {{
-                angle = Math.atan2(dy, dx);
-            }}
-        }}
-
-        // Move a cabeça
-        let newX = head.x + Math.cos(angle) * speed;
-        let newY = head.y + Math.sin(angle) * speed;
-
-        // Comportamento nas bordas
-        if (WRAP_WALLS) {{
-            if (newX < 0) newX = canvas.width;
-            if (newX > canvas.width) newX = 0;
-            if (newY < 0) newY = canvas.height;
-            if (newY > canvas.height) newY = 0;
-        }} else {{
-            if (newX < HEAD_RADIUS || newX > canvas.width - HEAD_RADIUS ||
-                newY < HEAD_RADIUS || newY > canvas.height - HEAD_RADIUS) {{
-                return triggerGameOver();
-            }}
-        }}
-
-        // Atualiza os segmentos seguindo a cabeça de forma contínua
-        snake.unshift({{ x: newX, y: newY }});
-        while (snake.length > targetLength) {{
-            snake.pop();
-        }}
-
-        // Verifica se comeu a fruta
-        const distFruit = Math.hypot(newX - fruit.x, newY - fruit.y);
-        if (distFruit < HEAD_RADIUS + fruit.radius) {{
+        if (head.x === food.x && head.y === food.y) {
             score += 1;
-            targetLength += 5; // Aumenta o tamanho da cobrinha
-            speed = Math.min(BASE_SPEED + score * SPEED_INCREMENT, MAX_SPEED);
+            scoreVal.textContent = score;
+            if (score > bestScore) {
+                bestScore = score;
+                bestVal.textContent = bestScore;
+                localStorage.setItem("google_snake_best", bestScore);
+            }
+            // Aumenta suavemente a velocidade a cada fruta
+            speedMs = Math.max(68, 135 - score * 2.5);
+            playSound("eat");
+            spawnFood();
+        } else {
+            snake.pop();
+        }
+    }
 
-            scoreDisplay.textContent = score;
-            speedDisplay.textContent = (speed / BASE_SPEED).toFixed(1) + "x";
+    function triggerGameOver() {
+        isRunning = false;
+        isGameOver = true;
+        playSound("gameover");
 
-            spawnFruit(); // Troca de fruta e reposiciona
-        }}
+        overlayTitle.textContent = "Fim de Jogo!";
+        finalScore.textContent = score;
+        finalBest.textContent = bestScore;
+        overlayScores.style.display = "flex";
+        playBtn.textContent = "↻ Jogar novamente";
+        overlayHint.textContent = "Ou pressione Enter / Espaço";
+        overlay.classList.remove("hidden");
+    }
 
-        // Verifica colisão com o próprio corpo (ignora os primeiros segmentos do "pescoço")
-        const ignoreSegments = 14;
-        for (let i = ignoreSegments; i < snake.length; i++) {{
-            const seg = snake[i];
-            const dist = Math.hypot(newX - seg.x, newY - seg.y);
-            // Ignora distância grande caso tenha atravessado a borda
-            if (dist < HEAD_RADIUS + BODY_RADIUS - 7) {{
-                return triggerGameOver();
-            }}
-        }}
-    }}
+    function draw() {
+        // Tabuleiro xadrez verde estilo Google
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                ctx.fillStyle = (r + c) % 2 === 0 ? COLOR_LIGHT : COLOR_DARK;
+                ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+            }
+        }
 
-    function draw() {{
-        // Fundo limpo (sem obstáculos)
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // Desenha a fruta
-        ctx.font = "26px sans-serif";
+        // Fruta
+        ctx.font = `${CELL * 0.8}px sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(fruit.emoji, fruit.x, fruit.y + 2);
+        ctx.fillText(food.emoji, food.x * CELL + CELL / 2, food.y * CELL + CELL / 2 + 1);
 
-        // Desenha o corpo da cobra (do rabo até a cabeça)
-        for (let i = snake.length - 1; i >= 0; i--) {{
-            const seg = snake[i];
-            const prev = snake[i - 1];
+        // Corpo contínuo e suave da cobrinha azul
+        if (snake.length > 0) {
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.strokeStyle = SNAKE_BODY_COLOR;
+            ctx.lineWidth = CELL * 0.78;
 
-            // Não desenha se houver salto de teletransporte na borda
-            if (prev && Math.hypot(seg.x - prev.x, seg.y - prev.y) > 50) {{
-                continue;
-            }}
-
-            const isHead = i === 0;
             ctx.beginPath();
-            ctx.arc(seg.x, seg.y, isHead ? HEAD_RADIUS : BODY_RADIUS, 0, Math.PI * 2);
-            ctx.fillStyle = isHead ? "#34d399" : (i % 2 === 0 ? "#10b981" : "#059669");
+            snake.forEach((seg, i) => {
+                const px = seg.x * CELL + CELL / 2;
+                const py = seg.y * CELL + CELL / 2;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            });
+            if (snake.length === 1) {
+                const p = snake[0];
+                ctx.lineTo(p.x * CELL + CELL / 2 + 0.1, p.y * CELL + CELL / 2);
+            }
+            ctx.stroke();
+
+            // Cabeça destacada com olhos brancos
+            const head = snake[0];
+            const hx = head.x * CELL + CELL / 2;
+            const hy = head.y * CELL + CELL / 2;
+
+            ctx.fillStyle = SNAKE_HEAD_COLOR;
+            ctx.beginPath();
+            ctx.arc(hx, hy, CELL * 0.43, 0, Math.PI * 2);
             ctx.fill();
 
-            // Olhos na cabeça acompanhando o ângulo
-            if (isHead) {{
-                const eyeOffset = 5;
-                const eyeDist = 4;
-                const ex1 = seg.x + Math.cos(angle - 0.6) * eyeOffset;
-                const ey1 = seg.y + Math.sin(angle - 0.6) * eyeOffset;
-                const ex2 = seg.x + Math.cos(angle + 0.6) * eyeOffset;
-                const ey2 = seg.y + Math.sin(angle + 0.6) * eyeOffset;
+            // Olhos posicionados conforme a direção nos eixos X e Y
+            let ex1, ey1, ex2, ey2, pxOff = 0, pyOff = 0;
+            const eyeSpread = 5.5;
+            const eyeForward = 4;
 
-                ctx.fillStyle = "#0f172a";
-                ctx.beginPath();
-                ctx.arc(ex1, ey1, 2.2, 0, Math.PI * 2);
-                ctx.arc(ex2, ey2, 2.2, 0, Math.PI * 2);
-                ctx.fill();
-            }}
-        }}
-    }}
+            if (dir.x === 1) {
+                ex1 = hx + eyeForward; ey1 = hy - eyeSpread;
+                ex2 = hx + eyeForward; ey2 = hy + eyeSpread;
+                pxOff = 1.5;
+            } else if (dir.x === -1) {
+                ex1 = hx - eyeForward; ey1 = hy - eyeSpread;
+                ex2 = hx - eyeForward; ey2 = hy + eyeSpread;
+                pxOff = -1.5;
+            } else if (dir.y === -1) {
+                ex1 = hx - eyeSpread; ey1 = hy - eyeForward;
+                ex2 = hx + eyeSpread; ey2 = hy - eyeForward;
+                pyOff = -1.5;
+            } else {
+                ex1 = hx - eyeSpread; ey1 = hy + eyeForward;
+                ex2 = hx + eyeSpread; ey2 = hy + eyeForward;
+                pyOff = 1.5;
+            }
 
-    function loop() {{
-        update();
+            // Parte branca dos olhos
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(ex1, ey1, 4.2, 0, Math.PI * 2);
+            ctx.arc(ex2, ey2, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pupilas
+            ctx.fillStyle = "#111827";
+            ctx.beginPath();
+            ctx.arc(ex1 + pxOff, ey1 + pyOff, 2.2, 0, Math.PI * 2);
+            ctx.arc(ex2 + pxOff, ey2 + pyOff, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function gameLoop(timestamp) {
+        if (!isRunning) return;
+        const delta = timestamp - lastTime;
+        lastTime = timestamp;
+        accumulator += delta;
+
+        while (accumulator >= speedMs) {
+            update();
+            accumulator -= speedMs;
+            if (!isRunning) return;
+        }
+
         draw();
-        if (!isGameOver) {{
-            animFrameId = requestAnimationFrame(loop);
-        }}
-    }}
+        requestAnimationFrame(gameLoop);
+    }
 
-    restartBtn.addEventListener("click", initGame);
+    // Controles pelo teclado (Setas e WASD)
+    window.addEventListener("keydown", (e) => {
+        const key = e.key.toLowerCase();
+        const isArrow = ["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key);
 
-    // Inicia o jogo automaticamente ao abrir a tela
-    initGame();
+        if (isArrow || key === " ") {
+            e.preventDefault();
+        }
+
+        if (!isRunning && (isArrow || key === "enter" || key === " ")) {
+            resetGame();
+            if (key === "arrowup") enqueueDirection(0, -1);
+            else if (key === "arrowdown") enqueueDirection(0, 1);
+            else if (key === "arrowleft") enqueueDirection(-1, 0);
+            else if (key === "arrowright") enqueueDirection(1, 0);
+            return;
+        }
+
+        if (key === "arrowup" || key === "w") enqueueDirection(0, -1);
+        else if (key === "arrowdown" || key === "s") enqueueDirection(0, 1);
+        else if (key === "arrowleft" || key === "a") enqueueDirection(-1, 0);
+        else if (key === "arrowright" || key === "d") enqueueDirection(1, 0);
+    });
+
+    // Controles por Swipe (Mobile)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const boardWrapper = document.getElementById("boardWrapper");
+
+    boardWrapper.addEventListener("touchstart", (e) => {
+        if (e.touches.length > 0) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }
+    }, { passive: true });
+
+    boardWrapper.addEventListener("touchmove", (e) => {
+        if (!isRunning || e.touches.length === 0) return;
+        const dx = e.touches[0].clientX - touchStartX;
+        const dy = e.touches[0].clientY - touchStartY;
+
+        if (Math.abs(dx) > 20 || Math.abs(dy) > 20) {
+            if (Math.abs(dx) > Math.abs(dy)) {
+                enqueueDirection(dx > 0 ? 1 : -1, 0);
+            } else {
+                enqueueDirection(0, dy > 0 ? 1 : -1);
+            }
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }
+    }, { passive: true });
+
+    playBtn.addEventListener("click", resetGame);
+
+    // Desenho inicial antes de começar
+    snake = [
+        { x: 4, y: 7 },
+        { x: 3, y: 7 },
+        { x: 2, y: 7 }
+    ];
+    draw();
 </script>
 </body>
 </html>
 """
 
-# Renderiza o jogo no Streamlit
-components.html(game_html, height=540)
+components.html(game_html, height=580)

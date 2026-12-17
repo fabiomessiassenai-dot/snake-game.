@@ -1,7 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="Pega-Pega 3D | Wall-Jump", page_icon="🏃", layout="wide")
+st.set_page_config(page_title="Pega-Pega 3D | Caçador Espelho", page_icon="🏃", layout="wide")
 st.markdown(
     "<style>.block-container{padding:0!important;margin:0!important;max-width:100%!important;}#MainMenu,footer,header,[data-testid='stToolbar'],[data-testid='stDecoration'],[data-testid='stStatusWidget']{display:none!important;visibility:hidden!important;}.stApp{background:#090d16;overflow:hidden;}</style>",
     unsafe_allow_html=True,
@@ -30,7 +30,7 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 #banner{position:fixed;top:36%;left:50%;transform:translate(-50%,-50%);background:rgba(9,13,22,.9);padding:16px 36px;border-radius:10px;font-size:28px;font-weight:900;color:#facc15;pointer-events:none;z-index:15;display:none;border:1px solid rgba(250,204,21,.5);text-align:center}
 #overlay{position:fixed;inset:0;background:rgba(9,13,22,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;z-index:20;text-align:center;padding:16px}
 #overlay h1{font-size:38px;color:#38bdf8;letter-spacing:2px}
-#overlay p{color:#cbd5e1;font-size:14px;line-height:1.65;max-width:720px}
+#overlay p{color:#cbd5e1;font-size:14px;line-height:1.65;max-width:740px}
 #btn{background:#38bdf8;color:#090d16;border:none;padding:14px 44px;font-size:20px;font-weight:900;border-radius:8px;cursor:pointer;box-shadow:0 4px 18px rgba(56,189,248,.35)}
 #btn:hover{background:#7dd3fc}
 </style>
@@ -41,17 +41,17 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 <div id="banner"></div>
 <button id="fsBtn" type="button">TELA CHEIA [F]</button>
 <div id="overlay">
-  <h1>PEGA-PEGA 3D — WALL-JUMP</h1>
-  <p>Sobreviva por <b>2:00</b> sem o bot te pegar!<br>
-  <b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Olhar &nbsp;|&nbsp; <b>Espaço</b>: Pular / <b>Pular na Parede</b><br>
-  <b>C / Ctrl / S / ↓</b>: Passar por baixo (agachar/deslizar) &nbsp;|&nbsp; <b>F</b>: Tela Cheia</p>
+  <h1>PEGA-PEGA 3D — CAÇADOR ESPELHO</h1>
+  <p>O NPC caça você na <b>mesma velocidade</b> e com <b>as mesmas habilidades</b> (pulo, wall-jump e passar por baixo) por <b>2:00</b>!<br>
+  <b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Olhar &nbsp;|&nbsp; <b>Espaço</b>: Pular / <b>Wall-Jump</b><br>
+  <b>C / Ctrl / S / ↓</b>: Passar por baixo &nbsp;|&nbsp; <b>F</b>: Tela Cheia</p>
   <button id="btn" type="button">COMEÇAR (2:00)</button>
 </div>
 <div id="crosshair"><div class="dot"></div></div>
 <div id="hud">
-  <div id="botDist">BOT: <span id="distVal">--</span>m &nbsp;|&nbsp; VITÓRIAS: <span id="winsVal">0</span></div>
+  <div id="botDist">CAÇADOR: <span id="distVal">--</span>m &nbsp;|&nbsp; VITÓRIAS: <span id="winsVal">0</span></div>
   <div id="timerBox"><span id="timerText">02:00</span></div>
-  <div id="statusPill" id="wallBadge">WALL-JUMP DISPONÍVEL</div>
+  <div id="statusPill">WALL-JUMP DISPONÍVEL</div>
   <div id="controlsTip"><b>WASD</b>: Correr &nbsp;|&nbsp; <b>Espaço</b>: Pular / Wall-Jump &nbsp;|&nbsp; <b>C / Ctrl</b>: Passar por baixo</div>
 </div>
 </div>
@@ -126,18 +126,16 @@ window.onerror=function(msg,url,line){
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 
   const wallMat=new THREE.MeshStandardMaterial({map:makeWallTex(),roughness:0.75});
-  const jumpMat=new THREE.MeshStandardMaterial({color:0xf59e0b,roughness:0.6}); // pular por cima
-  const duckMat=new THREE.MeshStandardMaterial({color:0xec4899,roughness:0.6}); // passar por baixo
+  const jumpMat=new THREE.MeshStandardMaterial({color:0xf59e0b,roughness:0.6});
+  const duckMat=new THREE.MeshStandardMaterial({color:0xec4899,roughness:0.6});
 
-  // boxes: {minX, maxX, minZ, maxZ, bottomY, topY, isWall}
   const boxes=[];
-  function addBox(x,y,z,bw,bh,bd,mat,isWall=false,bottomY=0){
+  function addBox(x,y,z,bw,bh,bd,mat,isWall=false,bottomY=0,isLow=false,isHigh=false){
     const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),mat);
     m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);
-    boxes.push({minX:x-bw/2,maxX:x+bw/2,minZ:z-bd/2,maxZ:z+bd/2,bottomY,topY:y+bh/2,isWall});
+    boxes.push({minX:x-bw/2,maxX:x+bw/2,minZ:z-bd/2,maxZ:z+bd/2,bottomY,topY:y+bh/2,isWall,isLow,isHigh});
   }
 
-  // Paredes perimetrais e paredes de wall-jump
   addBox(0,3.5,-42,84,7,2,wallMat,true);
   addBox(0,3.5,42,84,7,2,wallMat,true);
   addBox(-42,3.5,0,2,7,84,wallMat,true);
@@ -146,19 +144,17 @@ window.onerror=function(msg,url,line){
   addBox(16,3.2,0,2.2,6.4,24,wallMat,true);
   addBox(0,3.2,-18,24,6.4,2.2,wallMat,true);
 
-  // Obstáculos para PULAR POR CIMA (altura ~1.15)
-  addBox(0,0.58,12,8,1.16,1.4,jumpMat,false,0);
-  addBox(-26,0.58,-12,7,1.16,1.4,jumpMat,false,0);
-  addBox(26,0.58,14,7,1.16,1.4,jumpMat,false,0);
-  addBox(0,0.58,-30,9,1.16,1.4,jumpMat,false,0);
+  addBox(0,0.58,12,8,1.16,1.4,jumpMat,false,0,true,false);
+  addBox(-26,0.58,-12,7,1.16,1.4,jumpMat,false,0,true,false);
+  addBox(26,0.58,14,7,1.16,1.4,jumpMat,false,0,true,false);
+  addBox(0,0.58,-30,9,1.16,1.4,jumpMat,false,0,true,false);
 
-  // Obstáculos para PASSAR POR BAIXO (vão livre de 0 até 1.25 de altura; viga de 1.25 até 3.6)
-  addBox(0,2.42,2,9,2.35,1.5,duckMat,false,1.25);
-  addBox(-28,2.42,10,8,2.35,1.5,duckMat,false,1.25);
-  addBox(28,2.42,-10,8,2.35,1.5,duckMat,false,1.25);
-  addBox(0,2.42,24,9,2.35,1.5,duckMat,false,1.25);
+  addBox(0,2.42,2,9,2.35,1.5,duckMat,false,1.25,false,true);
+  addBox(-28,2.42,10,8,2.35,1.5,duckMat,false,1.25,false,true);
+  addBox(28,2.42,-10,8,2.35,1.5,duckMat,false,1.25,false,true);
+  addBox(0,2.42,24,9,2.35,1.5,duckMat,false,1.25,false,true);
 
-  // Bot perseguidor único
+  // NPC Caçador Espelho (mesma velocidade e habilidades do jogador)
   const botGroup=new THREE.Group();
   const botBody=new THREE.Mesh(new THREE.BoxGeometry(0.85,1.2,0.52),new THREE.MeshStandardMaterial({color:0xdc2626,roughness:0.6}));
   botBody.position.y=1.2;botBody.castShadow=true;
@@ -172,9 +168,16 @@ window.onerror=function(msg,url,line){
   scene.add(botGroup);
 
   const ROUND_SECONDS=120;
+  const RUN_SPEED=9.8;
+  const CROUCH_SPEED=6.2;
+  const JUMP_VEL=10.2;
+  const WALL_JUMP_VEL_Y=11.0;
+  const WALL_JUMP_IMPULSE=11.5;
+
   let playing=false,roundOver=false,timeLeft=ROUND_SECONDS,wins=0;
   let yaw=0,pitch=0,vy=0,vx=0,vz=0,onGround=true,crouching=false,nearWallNormal=null;
-  let keys={},lastMX=null,lastMY=null,locked=false,botX=0,botZ=-26,botVy=0,botPhase=0,botJumpCd=0.5;
+  let keys={},lastMX=null,lastMY=null,locked=false;
+  let botX=0,botZ=-28,botY=0,botVy=0,botVx=0,botVz=0,botOnGround=true,botCrouching=false,botNearWall=null,botPhase=0,botJumpCd=0.35;
 
   const AudioCtx=window.AudioContext||window.webkitAudioContext;let actx=null;
   function sfx(freq,dur,type="sine",vol=0.14){
@@ -190,25 +193,20 @@ window.onerror=function(msg,url,line){
 
   function formatTime(sec){
     const s=Math.max(0,Math.ceil(sec));
-    const m=Math.floor(s/60);
-    const r=s%60;
-    return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0");
+    return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
   }
-
   function showBanner(msg,ms=1500){
     banner.innerHTML=msg;banner.style.display="block";
     setTimeout(()=>banner.style.display="none",ms);
   }
 
   function resetRound(msg){
-    roundOver=false;
-    timeLeft=ROUND_SECONDS;
-    timerBox.classList.remove("urgent");
-    timerText.textContent=formatTime(timeLeft);
+    roundOver=false;timeLeft=ROUND_SECONDS;
+    timerBox.classList.remove("urgent");timerText.textContent=formatTime(timeLeft);
     camera.position.set(0,1.75,28);
     yaw=0;pitch=0;vy=0;vx=0;vz=0;onGround=true;crouching=false;
-    botX=0;botZ=-28;botVy=0;botJumpCd=0.5;
-    botGroup.position.set(botX,0,botZ);
+    botX=0;botZ=-28;botY=0;botVy=0;botVx=0;botVz=0;botOnGround=true;botCrouching=false;botJumpCd=0.35;
+    botGroup.position.set(botX,botY,botZ);botGroup.scale.set(1,1,1);
     if(msg)showBanner(msg,1300);
   }
 
@@ -217,9 +215,7 @@ window.onerror=function(msg,url,line){
     for(let i=0;i<boxes.length;i++){
       const b=boxes[i];
       if(x+radius>b.minX&&x-radius<b.maxX&&z+radius>b.minZ&&z-radius<b.maxZ){
-        if(topY>b.bottomY+0.05&&footY<b.topY-0.05){
-          return false;
-        }
+        if(topY>b.bottomY+0.05&&footY<b.topY-0.05)return false;
       }
     }
     return true;
@@ -230,17 +226,14 @@ window.onerror=function(msg,url,line){
     for(let i=0;i<boxes.length;i++){
       const b=boxes[i];
       if(x+radius>b.minX&&x-radius<b.maxX&&z+radius>b.minZ&&z-radius<b.maxZ){
-        if(footY>=b.topY-0.25&&b.topY>highest){
-          highest=b.topY;
-        }
+        if(footY>=b.topY-0.25&&b.topY>highest)highest=b.topY;
       }
     }
     return highest;
   }
 
-  function detectWallNormal(x,footY,z){
-    const probe=0.88;
-    const h=crouching?0.95:1.75;
+  function detectWallNormal(x,footY,z,isCrouch){
+    const probe=0.88,h=isCrouch?0.95:1.75;
     const checks=[
       {dx:probe,dz:0,nx:-1,nz:0},
       {dx:-probe,dz:0,nx:1,nz:0},
@@ -249,9 +242,7 @@ window.onerror=function(msg,url,line){
     ];
     for(let i=0;i<checks.length;i++){
       const c=checks[i];
-      if(!canOccupy(x+c.dx,footY,z+c.dz,h,0.45)){
-        return {x:c.nx,z:c.nz};
-      }
+      if(!canOccupy(x+c.dx,footY,z+c.dz,h,0.45))return {x:c.nx,z:c.nz};
     }
     return null;
   }
@@ -260,17 +251,74 @@ window.onerror=function(msg,url,line){
     if(!playing||roundOver)return;
     const footY=camera.position.y-(crouching?0.95:1.75);
     if(onGround){
-      vy=10.2;onGround=false;crouching=false;
-      sfx(480,0.09,"sine",0.14);
-      return;
+      vy=JUMP_VEL;onGround=false;crouching=false;
+      sfx(480,0.09,"sine",0.14);return;
     }
-    const wn=nearWallNormal||detectWallNormal(camera.position.x,footY,camera.position.z);
+    const wn=nearWallNormal||detectWallNormal(camera.position.x,footY,camera.position.z,crouching);
     if(wn){
-      vy=11.0;
-      vx=wn.x*11.5;
-      vz=wn.z*11.5;
+      vy=WALL_JUMP_VEL_Y;vx=wn.x*WALL_JUMP_IMPULSE;vz=wn.z*WALL_JUMP_IMPULSE;
       sfx(660,0.11,"triangle",0.16);
     }
+  }
+
+  function updateBotMirrorAI(dt){
+    const dx=camera.position.x-botX,dz=camera.position.z-botZ;
+    const dist=Math.hypot(dx,dz)||1;
+    let dirX=dx/dist,dirZ=dz/dist;
+
+    // Verifica se há obstáculo alto ou baixo à frente para usar as mesmas habilidades
+    const lookX=botX+dirX*1.35,lookZ=botZ+dirZ*1.35;
+    let needsDuck=false,needsJump=false;
+    for(let i=0;i<boxes.length;i++){
+      const b=boxes[i];
+      if(lookX+0.55>b.minX&&lookX-0.55<b.maxX&&lookZ+0.55>b.minZ&&lookZ-0.55<b.maxZ){
+        if(b.isHigh&&botY<b.bottomY+0.6)needsDuck=true;
+        else if(!b.isHigh&&botY<b.topY-0.15)needsJump=true;
+      }
+    }
+    botCrouching=needsDuck;
+
+    botJumpCd-=dt;
+    if(botJumpCd<=0){
+      if(needsJump&&botOnGround){
+        botVy=JUMP_VEL;botOnGround=false;botCrouching=false;botJumpCd=0.65;
+      }else if(!botOnGround&&(needsJump||dist>3.5)){
+        const wn=botNearWall||detectWallNormal(botX,botY,botZ,botCrouching);
+        if(wn){
+          botVy=WALL_JUMP_VEL_Y;
+          botVx=wn.x*WALL_JUMP_IMPULSE*0.85+(dx/dist)*4.5;
+          botVz=wn.z*WALL_JUMP_IMPULSE*0.85+(dz/dist)*4.5;
+          botJumpCd=0.55;
+        }
+      }
+    }
+
+    const spd=botCrouching?CROUCH_SPEED:RUN_SPEED;
+    const wishVx=dirX*spd,wishVz=dirZ*spd;
+    const accel=botOnGround?18:7;
+    botVx+=(wishVx-botVx)*Math.min(1,dt*accel);
+    botVz+=(wishVz-botVz)*Math.min(1,dt*accel);
+
+    const h=botCrouching?0.95:1.75;
+    const nx=botX+botVx*dt,nz=botZ+botVz*dt;
+    if(canOccupy(nx,botY,botZ,h,0.5))botX=nx; else botVx=0;
+    if(canOccupy(botX,botY,nz,h,0.5))botZ=nz; else botVz=0;
+
+    botVy-=24*dt;
+    botNearWall=detectWallNormal(botX,botY,botZ,botCrouching);
+    if(!botOnGround&&botVy<0&&botNearWall&&botVy<-2.6)botVy=-2.6;
+
+    botY+=botVy*dt;
+    const gY=getFloorHeight(botX,botY+0.25,botZ,0.45);
+    if(botY<=gY){botY=gY;botVy=0;botOnGround=true;}
+    else botOnGround=false;
+
+    botGroup.position.set(botX,botY,botZ);
+    botGroup.scale.y=botCrouching?0.58:1.0;
+    botGroup.lookAt(camera.position.x,botY,camera.position.z);
+    botPhase+=dt*11;
+    botLegL.rotation.x=Math.sin(botPhase)*0.6;
+    botLegR.rotation.x=-Math.sin(botPhase)*0.6;
   }
 
   btn.addEventListener("click",function(){
@@ -278,12 +326,8 @@ window.onerror=function(msg,url,line){
     lastMX=null;lastMY=null;resetRound("ROUND INICIADO — 2:00");
     lockScreenAndPointer();resizeViewport();window.focus();
   });
-  fsBtn.addEventListener("click",function(){
-    lockScreenAndPointer();resizeViewport();window.focus();
-  });
-  document.addEventListener("pointerlockchange",function(){
-    locked=document.pointerLockElement===renderer.domElement;
-  });
+  fsBtn.addEventListener("click",function(){lockScreenAndPointer();resizeViewport();window.focus();});
+  document.addEventListener("pointerlockchange",function(){locked=document.pointerLockElement===renderer.domElement;});
   document.addEventListener("fullscreenchange",resizeViewport);
   document.addEventListener("mousemove",function(e){
     if(!playing)return;
@@ -293,10 +337,7 @@ window.onerror=function(msg,url,line){
       lastMX=e.clientX;lastMY=e.clientY;
     }
   });
-  document.addEventListener("mousedown",function(e){
-    if(!playing||e.target===fsBtn)return;
-    if(!locked)lockScreenAndPointer();
-  });
+  document.addEventListener("mousedown",function(e){if(!playing||e.target===fsBtn)return;if(!locked)lockScreenAndPointer();});
   document.addEventListener("keydown",function(e){
     const k=e.key.toLowerCase();keys[k]=true;
     if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))e.preventDefault();
@@ -324,13 +365,11 @@ window.onerror=function(msg,url,line){
       if(timeLeft<=20)timerBox.classList.add("urgent");
 
       if(timeLeft<=0){
-        wins++;winsVal.textContent=wins;
-        roundOver=true;
+        wins++;winsVal.textContent=wins;roundOver=true;
         sfx(720,0.25,"triangle",0.18);
         showBanner("TEMPO ESGOTADO! VOCÊ SOBREVIVEU!",1500);
         setTimeout(()=>resetRound("PRÓXIMO ROUND — 2:00"),1500);
-        renderer.render(scene,camera);
-        return;
+        renderer.render(scene,camera);return;
       }
 
       if(keys["arrowleft"])yaw+=2.4*dt;
@@ -344,65 +383,39 @@ window.onerror=function(msg,url,line){
       if(keys["d"]){wishX+=rx;wishZ+=rz;}
       if(keys["a"]){wishX-=rx;wishZ-=rz;}
       const wLen=Math.hypot(wishX,wishZ);
-      const moveSpeed=crouching?6.2:9.8;
-      if(wLen>0){wishX=(wishX/wLen)*moveSpeed;wishZ=(wishZ/wLen)*moveSpeed;}
+      const spd=crouching?CROUCH_SPEED:RUN_SPEED;
+      if(wLen>0){wishX=(wishX/wLen)*spd;wishZ=(wishZ/wLen)*spd;}
 
       const accel=onGround?18:7;
       vx+=(wishX-vx)*Math.min(1,dt*accel);
       vz+=(wishZ-vz)*Math.min(1,dt*accel);
 
       const eyeH=crouching?0.95:1.75;
-      const bodyH=crouching?0.95:1.75;
       let footY=camera.position.y-eyeH;
 
-      const nx=camera.position.x+vx*dt;
-      const nz=camera.position.z+vz*dt;
-      if(canOccupy(nx,footY,camera.position.z,bodyH))camera.position.x=nx; else vx=0;
-      if(canOccupy(camera.position.x,footY,nz,bodyH))camera.position.z=nz; else vz=0;
+      const nx=camera.position.x+vx*dt,nz=camera.position.z+vz*dt;
+      if(canOccupy(nx,footY,camera.position.z,eyeH))camera.position.x=nx; else vx=0;
+      if(canOccupy(camera.position.x,footY,nz,eyeH))camera.position.z=nz; else vz=0;
 
       vy-=24*dt;
-      if(!onGround&&vy<0){
-        nearWallNormal=detectWallNormal(camera.position.x,footY,camera.position.z);
-        if(nearWallNormal&&vy<-2.6)vy=-2.6; // deslize controlado na parede
-      }else{
-        nearWallNormal=detectWallNormal(camera.position.x,footY,camera.position.z);
-      }
+      nearWallNormal=detectWallNormal(camera.position.x,footY,camera.position.z,crouching);
+      if(!onGround&&vy<0&&nearWallNormal&&vy<-2.6)vy=-2.6;
       statusPill.style.display=(!onGround&&nearWallNormal)?"block":"none";
 
       footY+=vy*dt;
       const gY=getFloorHeight(camera.position.x,footY+0.25,camera.position.z);
       if(footY<=gY){footY=gY;vy=0;onGround=true;}
       else onGround=false;
-
       camera.position.y=footY+(crouching?0.95:1.75);
 
-      // IA do bot perseguidor único
-      const dx=camera.position.x-botX,dz=camera.position.z-botZ;
-      const dLen=Math.hypot(dx,dz)||1;
-      const botSpeed=7.6;
-      const bStepX=(dx/dLen)*botSpeed*dt;
-      const bStepZ=(dz/dLen)*botSpeed*dt;
-      if(canOccupy(botX+bStepX,0,botZ,1.8,0.5))botX+=bStepX;
-      if(canOccupy(botX,0,botZ+bStepZ,1.8,0.5))botZ+=bStepZ;
+      updateBotMirrorAI(dt);
 
-      botJumpCd-=dt;
-      if(botJumpCd<=0&&(!canOccupy(botX+(dx/dLen)*1.2,0,botZ+(dz/dLen)*1.2,1.8,0.5))){
-        botVy=9.5;botJumpCd=1.1;
-      }
-      botVy-=22*dt;
-      const botY=Math.max(0,botGroup.position.y+botVy*dt);
-      if(botY<=0)botVy=0;
-      botGroup.position.set(botX,botY,botZ);
-      botGroup.lookAt(camera.position.x,botY,camera.position.z);
-      botPhase+=dt*11;
-      botLegL.rotation.x=Math.sin(botPhase)*0.6;
-      botLegR.rotation.x=-Math.sin(botPhase)*0.6;
-
+      const dLen=Math.hypot(camera.position.x-botX,camera.position.z-botZ);
       distVal.textContent=dLen.toFixed(1);
       if(dLen<1.45&&Math.abs(footY-botY)<1.5){
         roundOver=true;
         sfx(170,0.32,"sawtooth",0.22);
-        showBanner("O BOT PEGOU VOCÊ! Reiniciando...",1400);
+        showBanner("O CAÇADOR PEGOU VOCÊ! Reiniciando...",1400);
         setTimeout(()=>resetRound("ROUND REINICIADO — 2:00"),1400);
       }
     }

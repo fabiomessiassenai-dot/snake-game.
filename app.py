@@ -335,4 +335,135 @@ window.onerror=function(msg,url,line){
     const spd=botCrouching?CROUCH_SPEED:RUN_SPEED;
     const wishVx=dirX*spd,wishVz=dirZ*spd;
     const accel=botOnGround?18:7;
-    botVx+=(wish
+    botVx+=(wishVx-botVx)*Math.min(1,dt*accel);
+    botVz+=(wishVz-botVz)*Math.min(1,dt*accel);
+
+    const nx=botX+botVx*dt,nz=botZ+botVz*dt;
+    if(canOccupy(nx,botY,botZ,h,0.5))botX=nx; else botVx=0;
+    if(canOccupy(botX,botY,nz,h,0.5))botZ=nz; else botVz=0;
+
+    botVy-=24*dt;
+    botNearWall=detectWallNormal(botX,botY,botZ,botCrouching);
+    if(!botOnGround&&botVy<0&&botNearWall&&botVy<-2.6)botVy=-2.6;
+
+    botY+=botVy*dt;
+    const gY=getFloorHeight(botX,botY+0.25,botZ,0.45);
+    if(botY<=gY){botY=gY;botVy=0;botOnGround=true;}
+    else botOnGround=false;
+
+    botGroup.position.set(botX,botY,botZ);
+    botGroup.scale.y=botCrouching?0.58:1.0;
+    botGroup.lookAt(botX+dirX,botY,botZ+dirZ);
+    botPhase+=dt*11;
+    botLegL.rotation.x=Math.sin(botPhase)*0.6;
+    botLegR.rotation.x=-Math.sin(botPhase)*0.6;
+  }
+
+  btn.addEventListener("click",function(){
+    playing=true;ov.style.display="none";hud.style.display="block";ch.style.display="block";
+    lastMX=null;lastMY=null;resetRound("ROUND INICIADO — 2:00");
+    lockScreenAndPointer();resizeViewport();window.focus();
+  });
+  fsBtn.addEventListener("click",function(){lockScreenAndPointer();resizeViewport();window.focus();});
+  document.addEventListener("pointerlockchange",function(){locked=document.pointerLockElement===renderer.domElement;});
+  document.addEventListener("fullscreenchange",resizeViewport);
+  document.addEventListener("mousemove",function(e){
+    if(!playing)return;
+    if(locked){yaw-=e.movementX*0.0024;pitch=Math.max(-1.35,Math.min(1.35,pitch-e.movementY*0.0024));}
+    else{
+      if(lastMX!==null){yaw-=(e.clientX-lastMX)*0.0045;pitch=Math.max(-1.35,Math.min(1.35,pitch-(e.clientY-lastMY)*0.0038));}
+      lastMX=e.clientX;lastMY=e.clientY;
+    }
+  });
+  document.addEventListener("mousedown",function(e){if(!playing||e.target===fsBtn)return;if(!locked)lockScreenAndPointer();});
+  document.addEventListener("keydown",function(e){
+    const k=e.key.toLowerCase();keys[k]=true;
+    if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))e.preventDefault();
+    if(k==="f")lockScreenAndPointer();
+    if(k===" "||k==="w"||k==="arrowup")tryJumpOrWallJump();
+    if(k==="c"||k==="control"||k==="s"||k==="arrowdown")crouching=true;
+    if(k==="escape"&&playing&&!document.fullscreenElement){playing=false;ov.style.display="flex";hud.style.display="none";ch.style.display="none";}
+  });
+  document.addEventListener("keyup",function(e){
+    const k=e.key.toLowerCase();keys[k]=false;
+    if(k==="c"||k==="control"||k==="s"||k==="arrowdown"){
+      if(!keys["c"]&&!keys["control"]&&!keys["s"]&&!keys["arrowdown"])crouching=false;
+    }
+  });
+  window.addEventListener("resize",resizeViewport);
+
+  let prev=performance.now();
+  function animate(now){
+    requestAnimationFrame(animate);
+    const dt=Math.min((now-prev)/1000,0.05);prev=now;
+
+    if(playing&&!roundOver){
+      timeLeft-=dt;
+      timerText.textContent=formatTime(timeLeft);
+      if(timeLeft<=20)timerBox.classList.add("urgent");
+
+      if(timeLeft<=0){
+        wins++;winsVal.textContent=wins;roundOver=true;
+        sfx(720,0.25,"triangle",0.18);
+        showBanner("TEMPO ESGOTADO! VOCÊ SOBREVIVEU!",1500);
+        setTimeout(()=>resetRound("PRÓXIMO ROUND — 2:00"),1500);
+        renderer.render(scene,camera);return;
+      }
+
+      if(keys["arrowleft"])yaw+=2.4*dt;
+      if(keys["arrowright"])yaw-=2.4*dt;
+      camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;
+
+      const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+      let wishX=0,wishZ=0;
+      if(keys["w"]||keys["arrowup"]){wishX+=fx;wishZ+=fz;}
+      if(keys["s"]||keys["arrowdown"]){wishX-=fx;wishZ-=fz;}
+      if(keys["d"]){wishX+=rx;wishZ+=rz;}
+      if(keys["a"]){wishX-=rx;wishZ-=rz;}
+      const wLen=Math.hypot(wishX,wishZ);
+      const spd=crouching?CROUCH_SPEED:RUN_SPEED;
+      if(wLen>0){wishX=(wishX/wLen)*spd;wishZ=(wishZ/wLen)*spd;}
+
+      const accel=onGround?18:7;
+      vx+=(wishX-vx)*Math.min(1,dt*accel);
+      vz+=(wishZ-vz)*Math.min(1,dt*accel);
+
+      const eyeH=crouching?0.95:1.75;
+      let footY=camera.position.y-eyeH;
+
+      const nx=camera.position.x+vx*dt,nz=camera.position.z+vz*dt;
+      if(canOccupy(nx,footY,camera.position.z,eyeH))camera.position.x=nx; else vx=0;
+      if(canOccupy(camera.position.x,footY,nz,eyeH))camera.position.z=nz; else vz=0;
+
+      vy-=24*dt;
+      nearWallNormal=detectWallNormal(camera.position.x,footY,camera.position.z,crouching);
+      if(!onGround&&vy<0&&nearWallNormal&&vy<-2.6)vy=-2.6;
+      statusPill.style.display=(!onGround&&nearWallNormal)?"block":"none";
+
+      footY+=vy*dt;
+      const gY=getFloorHeight(camera.position.x,footY+0.25,camera.position.z);
+      if(footY<=gY){footY=gY;vy=0;onGround=true;}
+      else onGround=false;
+      camera.position.y=footY+(crouching?0.95:1.75);
+
+      updateBotSmartAI(dt);
+
+      const dLen=Math.hypot(camera.position.x-botX,camera.position.z-botZ);
+      distVal.textContent=dLen.toFixed(1);
+      if(dLen<1.45&&Math.abs(footY-botY)<1.5){
+        roundOver=true;
+        sfx(170,0.32,"sawtooth",0.22);
+        showBanner("O CAÇADOR PEGOU VOCÊ! Reiniciando...",1400);
+        setTimeout(()=>resetRound("ROUND REINICIADO — 2:00"),1400);
+      }
+    }
+
+    renderer.render(scene,camera);
+  }
+  animate(performance.now());
+})();
+</script>
+</body>
+</html>"""
+
+components.html(game_html, height=720)

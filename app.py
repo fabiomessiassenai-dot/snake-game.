@@ -11,7 +11,7 @@ game_html = """<!DOCTYPE html>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;user-select:none}
 body{overflow:hidden;background:#000;width:100vw;height:620px;position:relative}
-canvas{display:block;width:100%;height:100%}
+canvas{display:block;width:100%;height:100%;cursor:crosshair}
 #crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:10;display:none}
 .ch{position:absolute;background:#00ff55;box-shadow:0 0 2px #000}
 #ch-t{width:2px;height:10px;left:-1px;top:-14px}
@@ -33,7 +33,7 @@ canvas{display:block;width:100%;height:100%}
 <body>
 <div id="overlay">
   <h1>MINI CS 3D</h1>
-  <p><b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse</b>: Mirar &nbsp;|&nbsp; <b>Clique</b>: Atirar &nbsp;|&nbsp; <b>R</b>: Recarregar &nbsp;|&nbsp; <b>Espaço</b>: Pular</p>
+  <p><b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Mirar &nbsp;|&nbsp; <b>Clique</b>: Atirar &nbsp;|&nbsp; <b>R</b>: Recarregar &nbsp;|&nbsp; <b>Espaço</b>: Pular</p>
   <button id="btn">JOGAR</button>
 </div>
 <div id="crosshair"><div class="ch" id="ch-t"></div><div class="ch" id="ch-b"></div><div class="ch" id="ch-l"></div><div class="ch" id="ch-r"></div></div>
@@ -68,7 +68,7 @@ const barrel=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.05,0.35),new THREE.Mesh
 const flash=new THREE.Mesh(new THREE.SphereGeometry(0.12,6,6),new THREE.MeshBasicMaterial({color:0xffdd33}));flash.position.set(0,0.04,-0.66);flash.visible=false;
 gun.add(body,stock,barrel,flash);gun.position.set(0.32,-0.28,-0.55);camera.add(gun);scene.add(camera);
 let bots=[],kills=0,hp=100,ammo=30,reserve=90,reloading=false,playing=false,lastShot=0,recoil=0;
-let yaw=0,pitch=0,vy=0,onGround=true,keys={};
+let yaw=0,pitch=0,vy=0,onGround=true,keys={},lastMX=null,lastMY=null,locked=false;
 camera.position.set(0,1.7,26);
 function spawnBot(){
   const g=new THREE.Group();
@@ -102,11 +102,31 @@ function shoot(){
     }
   }
 }
-btn.onclick=()=>{renderer.domElement.requestPointerLock();};
-document.addEventListener("pointerlockchange",()=>{playing=document.pointerLockElement===renderer.domElement;ov.style.display=playing?"none":"flex";hud.style.display=playing?"block":"none";ch.style.display=playing?"block":"none";});
-document.addEventListener("mousemove",e=>{if(!playing)return;yaw-=e.movementX*0.0022;pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*0.0022));});
-document.addEventListener("mousedown",e=>{if(e.button===0)shoot();});
-document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==="r")reload();if(k===" "&&onGround){vy=8;onGround=false;}});
+btn.onclick=()=>{
+  playing=true;
+  ov.style.display="none";
+  hud.style.display="block";
+  ch.style.display="block";
+  lastMX=null;lastMY=null;
+  try{renderer.domElement.requestPointerLock();}catch(e){}
+  renderer.domElement.focus();
+};
+document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===renderer.domElement;});
+document.addEventListener("mousemove",e=>{
+  if(!playing)return;
+  if(locked){
+    yaw-=e.movementX*0.0022;
+    pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*0.0022));
+  }else{
+    if(lastMX!==null){
+      yaw-=(e.clientX-lastMX)*0.0045;
+      pitch=Math.max(-1.4,Math.min(1.4,pitch-(e.clientY-lastMY)*0.0035));
+    }
+    lastMX=e.clientX;lastMY=e.clientY;
+  }
+});
+document.addEventListener("mousedown",e=>{if(e.button===0&&playing)shoot();});
+document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==="r")reload();if(k===" "&&onGround&&playing){e.preventDefault();vy=8;onGround=false;}if(k==="escape"&&playing){playing=false;ov.style.display="flex";hud.style.display="none";ch.style.display="none";}});
 document.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
 window.addEventListener("resize",()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
 let prev=performance.now();
@@ -114,11 +134,13 @@ function animate(now){
   requestAnimationFrame(animate);
   const dt=Math.min((now-prev)/1000,0.05);prev=now;
   if(playing){
+    if(keys["arrowleft"])yaw+=2.2*dt;
+    if(keys["arrowright"])yaw-=2.2*dt;
     camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch+recoil*0.25;
     recoil=Math.max(0,recoil-dt*1.1);gun.position.z=-0.55+recoil*0.6;
     const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
     let mx=0,mz=0;
-    if(keys["w"]){mx+=fx;mz+=fz;}if(keys["s"]){mx-=fx;mz-=fz;}if(keys["d"]){mx+=rx;mz+=rz;}if(keys["a"]){mx-=rx;mz-=rz;}
+    if(keys["w"]||keys["arrowup"]){mx+=fx;mz+=fz;}if(keys["s"]||keys["arrowdown"]){mx-=fx;mz-=fz;}if(keys["d"]){mx+=rx;mz+=rz;}if(keys["a"]){mx-=rx;mz-=rz;}
     const len=Math.hypot(mx,mz);if(len>0){mx=mx/len*9*dt;mz=mz/len*9*dt;}
     const nx=camera.position.x+mx,nz=camera.position.z+mz;
     if(!colliders.some(c=>nx>c.minX&&nx<c.maxX&&camera.position.z>c.minZ&&camera.position.z<c.maxZ))camera.position.x=nx;

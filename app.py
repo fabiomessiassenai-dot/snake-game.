@@ -3,7 +3,7 @@ import streamlit.components.v1 as components
 
 st.set_page_config(page_title="Valorant 3D Tático 5v5", page_icon="🎯", layout="wide")
 st.markdown(
-    "<style>.block-container{padding:0.5rem 1rem;max-width:1200px;}#MainMenu,footer,header{visibility:hidden;}.stApp{background:#090d16;}</style>",
+    "<style>.block-container{padding:0!important;margin:0!important;max-width:100%!important;}#MainMenu,footer,header,[data-testid='stToolbar'],[data-testid='stDecoration'],[data-testid='stStatusWidget']{display:none!important;visibility:hidden!important;}.stApp{background:#090d16;overflow:hidden;}</style>",
     unsafe_allow_html=True,
 )
 
@@ -13,7 +13,8 @@ game_html = """<!DOCTYPE html>
 <meta charset="UTF-8">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;user-select:none}
-html,body{overflow:hidden;background:#090d16;width:100%;height:620px;position:relative}
+html,body{overflow:hidden;background:#090d16;width:100vw;height:100vh;position:fixed;inset:0}
+#gameRoot{position:relative;width:100vw;height:100vh;overflow:hidden;background:#090d16}
 canvas{display:block;width:100%;height:100%;cursor:crosshair}
 #err{position:fixed;top:0;left:0;right:0;background:#b91c1c;color:#fff;padding:8px;font-size:13px;z-index:99;display:none}
 #crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:10;display:none}
@@ -24,6 +25,8 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 #ch-r{width:9px;height:2px;top:-1px;left:4px}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5;display:none;color:#fff;font-weight:bold;text-shadow:1px 1px 4px #000}
 #topHud{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(10,15,28,.82);border:1px solid rgba(255,255,255,.16);padding:8px 22px;border-radius:6px;font-size:17px;display:flex;gap:16px;align-items:center}
+#fsBtn{position:fixed;top:12px;right:18px;pointer-events:auto;background:rgba(15,23,42,.85);color:#f8fafc;border:1px solid rgba(255,255,255,.25);padding:8px 14px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;z-index:16}
+#fsBtn:hover{border-color:#fb7185;color:#fda4af}
 .atkCol{color:#fb7185}.defCol{color:#2dd4bf}
 #siteBadge{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.72);border:1px solid rgba(251,113,133,.4);padding:3px 12px;border-radius:4px;font-size:12px;color:#fda4af;letter-spacing:1px}
 #lockTip{position:absolute;top:82px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.62);padding:4px 12px;border-radius:4px;font-size:12px;color:#e5e7eb;display:none}
@@ -45,13 +48,15 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 </style>
 </head>
 <body>
+<div id="gameRoot">
 <div id="err"></div>
 <div id="dmgFlash"></div>
 <div id="flashBlind"></div>
 <div id="banner"></div>
+<button id="fsBtn" type="button">TELA CHEIA [F]</button>
 <div id="overlay">
   <h1>VALORANT 3D TÁTICO — 5v5</h1>
-  <p><b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Mirar &nbsp;|&nbsp; <b>Clique</b>: Atirar &nbsp;|&nbsp; <b>R</b>: Recarregar &nbsp;|&nbsp; <b>Espaço</b>: Pular<br>
+  <p><b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Mirar &nbsp;|&nbsp; <b>Clique</b>: Atirar &nbsp;|&nbsp; <b>R</b>: Recarregar &nbsp;|&nbsp; <b>Espaço</b>: Pular &nbsp;|&nbsp; <b>F</b>: Tela Cheia<br>
   <b>Q</b>: Flash &nbsp;|&nbsp; <b>E</b>: Smoke &nbsp;|&nbsp; <b>C</b>: Dash &nbsp;|&nbsp; <i>Sem renascimento no round; se você morrer, reinicia na hora.</i></p>
   <button id="btn" type="button">JOGAR</button>
 </div>
@@ -65,7 +70,7 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
     <span style="margin-left:10px;color:#facc15;font-size:15px">ABATES: <span id="kills">0</span></span>
   </div>
   <div id="siteBadge">BOMBSITES A &amp; B</div>
-  <div id="lockTip">Clique na tela para tentar travar o mouse (ou use mouse/setas)</div>
+  <div id="lockTip">Clique na tela para travar o mouse (ou use mouse/setas)</div>
   <div id="botLeft">✚ <span id="hp">100</span></div>
   <div id="skillsBar">
     <div class="sk ready" id="skQ"><b>[Q]</b> FLASH <span id="cdQ">PRONTO</span></div>
@@ -73,6 +78,7 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
     <div class="sk ready" id="skC"><b>[C]</b> DASH <span id="cdC">PRONTO</span></div>
   </div>
   <div id="botRight"><span id="ammo">25</span> / <span id="reserve">75</span></div>
+</div>
 </div>
 
 <script>
@@ -88,12 +94,41 @@ window.onerror=function(msg,url,line){
     const e=document.getElementById("err");e.style.display="block";e.textContent="ERRO: Three.js não carregou.";return;
   }
 
+  const root=document.getElementById("gameRoot"),fsBtn=document.getElementById("fsBtn");
   const ov=document.getElementById("overlay"),btn=document.getElementById("btn"),hud=document.getElementById("hud"),ch=document.getElementById("crosshair"),hm=document.getElementById("hitmark");
   const killsEl=document.getElementById("kills"),hpEl=document.getElementById("hp"),ammoEl=document.getElementById("ammo"),resEl=document.getElementById("reserve");
   const atkAliveEl=document.getElementById("atkAlive"),defAliveEl=document.getElementById("defAlive"),roundEl=document.getElementById("roundNum");
   const banner=document.getElementById("banner"),dmgFlash=document.getElementById("dmgFlash"),flashBlind=document.getElementById("flashBlind"),lockTip=document.getElementById("lockTip");
   const skQ=document.getElementById("skQ"),skE=document.getElementById("skE"),skC=document.getElementById("skC");
   const cdQ=document.getElementById("cdQ"),cdE=document.getElementById("cdE"),cdC=document.getElementById("cdC");
+
+  function getViewportSize(){
+    const vw=root.clientWidth||window.innerWidth||900;
+    const vh=root.clientHeight||window.innerHeight||600;
+    return {vw,vh};
+  }
+
+  function resizeViewport(){
+    const {vw,vh}=getViewportSize();
+    camera.aspect=vw/vh;
+    camera.updateProjectionMatrix();
+    renderer.setSize(vw,vh);
+  }
+
+  function lockScreenAndPointer(){
+    try{
+      if(!document.fullscreenElement&&root.requestFullscreen){
+        const r=root.requestFullscreen();
+        if(r&&r.catch)r.catch(()=>{});
+      }
+    }catch(e){}
+    try{
+      if(renderer.domElement.requestPointerLock){
+        const p=renderer.domElement.requestPointerLock();
+        if(p&&p.catch)p.catch(()=>{});
+      }
+    }catch(e){}
+  }
 
   function makeFloorTex(){
     const c=document.createElement("canvas");c.width=256;c.height=256;const x=c.getContext("2d");
@@ -124,13 +159,13 @@ window.onerror=function(msg,url,line){
   scene.background=new THREE.Color(0x131c2e);
   scene.fog=new THREE.FogExp2(0x182236,0.012);
 
-  const w=window.innerWidth||900,h=window.innerHeight||600;
-  const camera=new THREE.PerspectiveCamera(76,w/h,0.1,180);
+  const {vw,vh}=getViewportSize();
+  const camera=new THREE.PerspectiveCamera(76,vw/vh,0.1,180);
   const renderer=new THREE.WebGLRenderer({antialias:true});
-  renderer.setSize(w,h);
+  renderer.setSize(vw,vh);
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  document.body.appendChild(renderer.domElement);
+  root.appendChild(renderer.domElement);
 
   scene.add(new THREE.HemisphereLight(0xcbd5e1,0x1e293b,0.95));
   const dirLight=new THREE.DirectionalLight(0xffe4e6,1.1);
@@ -148,15 +183,14 @@ window.onerror=function(msg,url,line){
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(84,84),floorMat);
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 
-  // Marcadores visuais dos Bomb Sites A e B
   function addSiteZone(x,z,colorHex){
     const ring=new THREE.Mesh(new THREE.RingGeometry(4.2,4.6,32),new THREE.MeshBasicMaterial({color:colorHex,side:THREE.DoubleSide}));
     ring.rotation.x=-Math.PI/2;ring.position.set(x,0.03,z);scene.add(ring);
     const core=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.35,0.7),new THREE.MeshStandardMaterial({color:colorHex,emissive:colorHex,emissiveIntensity:0.45}));
     core.position.set(x,0.18,z);scene.add(core);
   }
-  addSiteZone(-22,-20,0xfb7185); // Site A
-  addSiteZone(22,-20,0x2dd4bf);  // Site B
+  addSiteZone(-22,-20,0xfb7185);
+  addSiteZone(22,-20,0x2dd4bf);
 
   const colliders=[],worldMeshes=[floor];
   function addBox(x,y,z,bw,bh,bd,mat){
@@ -165,13 +199,11 @@ window.onerror=function(msg,url,line){
     worldMeshes.push(m);
     colliders.push({minX:x-bw/2-0.6,maxX:x+bw/2+0.6,minZ:z-bd/2-0.6,maxZ:z+bd/2+0.6});
   }
-  // Perímetro e divisórias do mapa tático
   addBox(0,3.5,-42,84,7,2,wallMat);addBox(0,3.5,42,84,7,2,wallMat);
   addBox(-42,3.5,0,2,7,84,wallMat);addBox(42,3.5,0,2,7,84,wallMat);
-  addBox(0,3,0,3,6,18,wallMat); // Meio
-  addBox(-14,3,-12,2,6,14,wallMat); // Parede Site A
-  addBox(14,3,-12,2,6,14,wallMat);  // Parede Site B
-  // Coberturas de ângulo
+  addBox(0,3,0,3,6,18,wallMat);
+  addBox(-14,3,-12,2,6,14,wallMat);
+  addBox(14,3,-12,2,6,14,wallMat);
   addBox(-22,1.1,-14,2.4,2.2,1.2,coverMat);
   addBox(-27,1.1,-24,1.2,2.2,2.4,coverMat);
   addBox(22,1.1,-14,2.4,2.2,1.2,coverMat);
@@ -180,7 +212,6 @@ window.onerror=function(msg,url,line){
   addBox(6,1.1,14,2.4,2.2,1.4,coverMat);
   addBox(0,1.1,-26,3.2,2.2,1.4,coverMat);
 
-  // Rifle tático em 1ª pessoa
   const gun=new THREE.Group();
   const frameMat=new THREE.MeshStandardMaterial({color:0x1e293b,metalness:0.75,roughness:0.3});
   const accentMat=new THREE.MeshStandardMaterial({color:0xfb7185,roughness:0.45});
@@ -238,7 +269,6 @@ window.onerror=function(msg,url,line){
     banner.textContent=text;banner.style.display="block";setTimeout(()=>banner.style.display="none",ms);
   }
 
-  // Habilidades Q / E / C
   function castFlash(){
     if(!playing||cd.q>0||roundResetting)return;
     cd.q=8;sfx(780,0.14,"sine",0.16);
@@ -321,15 +351,6 @@ window.onerror=function(msg,url,line){
     },850);
   }
 
-  function tryLockPointer(){
-    try{
-      if(renderer.domElement.requestPointerLock){
-        const p=renderer.domElement.requestPointerLock();
-        if(p&&p.catch)p.catch(()=>{});
-      }
-    }catch(e){}
-  }
-
   const raycaster=new THREE.Raycaster();
   function shoot(){
     const now=performance.now();
@@ -360,12 +381,16 @@ window.onerror=function(msg,url,line){
 
   btn.addEventListener("click",function(){
     playing=true;ov.style.display="none";hud.style.display="block";ch.style.display="block";
-    lastMX=null;lastMY=null;resetRound("ROUND 1");tryLockPointer();window.focus();
+    lastMX=null;lastMY=null;resetRound("ROUND 1");lockScreenAndPointer();resizeViewport();window.focus();
+  });
+  fsBtn.addEventListener("click",function(){
+    lockScreenAndPointer();resizeViewport();window.focus();
   });
   document.addEventListener("pointerlockchange",function(){
     locked=document.pointerLockElement===renderer.domElement;
     lockTip.style.display=(playing&&!locked)?"block":"none";
   });
+  document.addEventListener("fullscreenchange",resizeViewport);
   document.addEventListener("mousemove",function(e){
     if(!playing)return;
     if(locked){yaw-=e.movementX*0.0024;pitch=Math.max(-1.35,Math.min(1.35,pitch-e.movementY*0.0024));}
@@ -375,24 +400,23 @@ window.onerror=function(msg,url,line){
     }
   });
   document.addEventListener("mousedown",function(e){
-    if(!playing)return;
-    if(!locked)tryLockPointer();
+    if(!playing||e.target===fsBtn)return;
+    if(!locked)lockScreenAndPointer();
     if(e.button===0)shoot();
   });
   document.addEventListener("keydown",function(e){
     const k=e.key.toLowerCase();keys[k]=true;
+    if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))e.preventDefault();
+    if(k==="f")lockScreenAndPointer();
     if(k==="r")reload();
     if(k==="q")castFlash();
     if(k==="e")castSmoke();
     if(k==="c")castDash();
-    if(k===" "&&onGround&&playing){e.preventDefault();vy=8.2;onGround=false;}
-    if(k==="escape"&&playing){playing=false;ov.style.display="flex";hud.style.display="none";ch.style.display="none";lockTip.style.display="none";}
+    if(k===" "&&onGround&&playing){vy=8.2;onGround=false;}
+    if(k==="escape"&&playing&&!document.fullscreenElement){playing=false;ov.style.display="flex";hud.style.display="none";ch.style.display="none";lockTip.style.display="none";}
   });
   document.addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false;});
-  window.addEventListener("resize",function(){
-    const nw=window.innerWidth||900,nh=window.innerHeight||600;
-    camera.aspect=nw/nh;camera.updateProjectionMatrix();renderer.setSize(nw,nh);
-  });
+  window.addEventListener("resize",resizeViewport);
 
   let prev=performance.now();
   function animate(now){
@@ -506,4 +530,4 @@ window.onerror=function(msg,url,line){
 </body>
 </html>"""
 
-components.html(game_html, height=640)
+components.html(game_html, height=720)

@@ -1,7 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="TLOU2 Cidade 3D | Clickers Detalhados", page_icon="🌿", layout="wide")
+st.set_page_config(page_title="TLOU2 Cidade 3D | Detalhes, Rostos e Galhos", page_icon="🌿", layout="wide")
 st.markdown(
     "<style>.block-container{padding:0!important;margin:0!important;max-width:100%!important;}#MainMenu,footer,header,[data-testid='stToolbar'],[data-testid='stDecoration'],[data-testid='stStatusWidget']{display:none!important;visibility:hidden!important;}.stApp{background:#0c1110;overflow:hidden;}</style>",
     unsafe_allow_html=True,
@@ -30,7 +30,7 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 #banner{position:fixed;top:36%;left:50%;transform:translate(-50%,-50%);background:rgba(11,15,14,.92);border:1px solid rgba(163,177,138,.55);color:#e9edc9;padding:14px 32px;border-radius:8px;font-size:24px;font-weight:900;pointer-events:none;z-index:15;display:none;text-align:center}
 #overlay{position:fixed;inset:0;background:rgba(11,15,14,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f8fafc;z-index:20;text-align:center;padding:18px}
 #overlay h1{font-size:34px;color:#dad7cd;letter-spacing:1.5px}
-#overlay p{color:#a3b18a;font-size:14px;line-height:1.65;max-width:810px}
+#overlay p{color:#a3b18a;font-size:14px;line-height:1.65;max-width:820px}
 #btn{background:#a3b18a;color:#0c1110;border:none;padding:13px 40px;font-size:18px;font-weight:900;border-radius:6px;cursor:pointer}
 #btn:hover{background:#ccd5ae}
 </style>
@@ -42,8 +42,8 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 <div id="banner"></div>
 <button id="fsBtn" type="button">TELA CHEIA [F]</button>
 <div id="overlay">
-  <h1>TLOU2 — ESTALADORES E CORREDORES</h1>
-  <p>Estaladores com cabeça fúngica fendida e pústulas, Runners agressivos, casas e lojas acessíveis por dentro.<br>
+  <h1>TLOU2 — CIDADE DETALHADA E ROSTOS 3D</h1>
+  <p>Asfalto, concreto e terra/grama, árvores com galhos, rostos com olhos e boca, casas e lojas acessíveis por dentro.<br>
   <b>1 / 2 / 3 / Scroll</b>: Pistola, Rifle ou Faca &nbsp;|&nbsp; <b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Câmera<br>
   <b>C / Ctrl</b>: Furtivo &nbsp;|&nbsp; <b>Q</b>: Modo Escuta &nbsp;|&nbsp; <b>Botão Direito / X</b>: Mirar &nbsp;|&nbsp; <b>Clique / Espaço</b>: Atirar / Golpear</p>
   <button id="btn" type="button">ENTRAR NA CIDADE</button>
@@ -93,38 +93,50 @@ window.onerror=function(msg,url,line){
     try{if(renderer.domElement.requestPointerLock){const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}}catch(e){}
   }
 
-  function makeRoadTex(){
+  // Texturas procedurais: asfalto, concreto, terra e fachadas
+  function makeAsphaltTex(){
     const c=document.createElement("canvas");c.width=256;c.height=256;const x=c.getContext("2d");
-    x.fillStyle="#252d28";x.fillRect(0,0,256,256);
-    for(let i=0;i<3400;i++){
+    x.fillStyle="#242c27";x.fillRect(0,0,256,256);
+    for(let i=0;i<3600;i++){
       const r=Math.random();
-      x.fillStyle=r<0.4?"rgba(68,98,52,0.34)":(r<0.72?"rgba(46,58,49,0.3)":"rgba(15,18,16,0.28)");
+      x.fillStyle=r<0.36?"rgba(68,98,52,0.32)":(r<0.7?"rgba(48,58,50,0.32)":"rgba(14,17,15,0.3)");
       x.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*4,2+Math.random()*4);
     }
-    x.strokeStyle="rgba(226,232,192,0.14)";x.lineWidth=3;
+    x.strokeStyle="rgba(226,232,192,0.15)";x.lineWidth=3;
     x.setLineDash([20,16]);x.beginPath();x.moveTo(128,0);x.lineTo(128,256);x.stroke();x.setLineDash([]);
     const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(36,36);return t;
   }
 
-  function makeSidewalkTex(){
+  function makeConcreteTex(){
     const c=document.createElement("canvas");c.width=256;c.height=256;const x=c.getContext("2d");
-    x.fillStyle="#4c534d";x.fillRect(0,0,256,256);
-    x.strokeStyle="rgba(20,24,20,0.38)";x.lineWidth=2;
+    x.fillStyle="#5a6059";x.fillRect(0,0,256,256);
+    x.strokeStyle="rgba(24,28,24,0.42)";x.lineWidth=2;
     for(let i=0;i<=256;i+=64){
       x.beginPath();x.moveTo(i,0);x.lineTo(i,256);x.stroke();
       x.beginPath();x.moveTo(0,i);x.lineTo(256,i);x.stroke();
     }
-    for(let i=0;i<900;i++){
-      x.fillStyle=Math.random()<0.55?"rgba(66,96,48,0.28)":"rgba(25,29,25,0.2)";
+    for(let i=0;i<1100;i++){
+      x.fillStyle=Math.random()<0.52?"rgba(74,104,54,0.28)":"rgba(32,36,32,0.22)";
       x.fillRect(Math.random()*256,Math.random()*256,3+Math.random()*5,3+Math.random()*5);
     }
     const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,4);return t;
   }
 
+  function makeDirtTex(){
+    const c=document.createElement("canvas");c.width=256;c.height=256;const x=c.getContext("2d");
+    x.fillStyle="#473728";x.fillRect(0,0,256,256);
+    for(let i=0;i<2400;i++){
+      const r=Math.random();
+      x.fillStyle=r<0.45?"rgba(58,86,40,0.35)":(r<0.78?"rgba(88,68,48,0.35)":"rgba(34,25,18,0.35)");
+      x.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*5,2+Math.random()*5);
+    }
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t;
+  }
+
   function makeFacadeTex(baseHex,isStore){
     const c=document.createElement("canvas");c.width=256;c.height=256;const x=c.getContext("2d");
     x.fillStyle=baseHex;x.fillRect(0,0,256,256);
-    x.strokeStyle="rgba(18,22,18,0.35)";x.lineWidth=2;
+    x.strokeStyle="rgba(18,22,18,0.36)";x.lineWidth=2;
     if(!isStore){
       for(let y=0;y<256;y+=16){x.beginPath();x.moveTo(0,y);x.lineTo(256,y);x.stroke();}
     }else{
@@ -135,7 +147,7 @@ window.onerror=function(msg,url,line){
     grad.addColorStop(0.55,"rgba(68,98,52,0.32)");
     grad.addColorStop(1,"rgba(52,86,40,0)");
     x.fillStyle=grad;x.fillRect(0,0,256,256);
-    for(let i=0;i<350;i++){
+    for(let i=0;i<360;i++){
       x.fillStyle=Math.random()<0.6?"rgba(64,96,48,0.26)":"rgba(26,30,24,0.22)";
       x.fillRect(Math.random()*256,80+Math.random()*176,4+Math.random()*8,3+Math.random()*6);
     }
@@ -157,21 +169,24 @@ window.onerror=function(msg,url,line){
   renderer.toneMappingExposure=1.06;
   root.appendChild(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xb7c9b0,0x1a221c,0.95));
-  const sun=new THREE.DirectionalLight(0xe6edd8,1.2);
+  scene.add(new THREE.HemisphereLight(0xb7c9b0,0x241d15,0.96));
+  const sun=new THREE.DirectionalLight(0xe6edd8,1.22);
   sun.position.set(40,56,32);sun.castShadow=true;
   sun.shadow.mapSize.width=1024;sun.shadow.mapSize.height=1024;
   sun.shadow.camera.left=-80;sun.shadow.camera.right=80;
   sun.shadow.camera.top=80;sun.shadow.camera.bottom=-80;
   scene.add(sun);
 
+  const asphaltTex=makeAsphaltTex();
   const ground=new THREE.Mesh(
     new THREE.PlaneGeometry(CITY_HALF*2,CITY_HALF*2),
-    new THREE.MeshStandardMaterial({map:makeRoadTex(),bumpMap:makeRoadTex(),bumpScale:0.06,roughness:0.9})
+    new THREE.MeshStandardMaterial({map:asphaltTex,bumpMap:asphaltTex,bumpScale:0.06,roughness:0.9})
   );
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
-  const sidewalkMat=new THREE.MeshStandardMaterial({map:makeSidewalkTex(),roughness:0.88});
+  const concreteMat=new THREE.MeshStandardMaterial({map:makeConcreteTex(),bumpMap:makeConcreteTex(),bumpScale:0.04,roughness:0.88});
+  const dirtMat=new THREE.MeshStandardMaterial({map:makeDirtTex(),bumpMap:makeDirtTex(),bumpScale:0.08,roughness:0.95});
+  const barkMat=new THREE.MeshStandardMaterial({color:0x3e2f23,roughness:0.95});
   const roofMat=new THREE.MeshStandardMaterial({color:0x343f39,roughness:0.88});
   const trimMat=new THREE.MeshStandardMaterial({color:0x4b4237,roughness:0.86});
   const winMat=new THREE.MeshStandardMaterial({color:0x10171a,roughness:0.2,metalness:0.5});
@@ -194,9 +209,72 @@ window.onerror=function(msg,url,line){
     return m;
   }
 
+  // Concreto da calçada + canteiro de terra
   function addSidewalkBlock(x,z,w,d){
-    const slab=new THREE.Mesh(new THREE.BoxGeometry(w,0.14,d),sidewalkMat);
+    const slab=new THREE.Mesh(new THREE.BoxGeometry(w,0.14,d),concreteMat);
     slab.position.set(x,0.07,z);slab.receiveShadow=true;scene.add(slab);
+    const dirtPatch=new THREE.Mesh(new THREE.BoxGeometry(w*0.84,0.04,d*0.84),dirtMat);
+    dirtPatch.position.set(x,0.15,z);dirtPatch.receiveShadow=true;scene.add(dirtPatch);
+  }
+
+  // Grama instanciada em grande quantidade (folhas inclinadas em terra e calçadas)
+  const grassCount=1400;
+  const grassBladeGeo=new THREE.ConeGeometry(0.065,0.44,4);
+  grassBladeGeo.translate(0,0.22,0);
+  const grassBladeMat=new THREE.MeshStandardMaterial({color:0x477336,roughness:0.86});
+  const grassInst=new THREE.InstancedMesh(grassBladeGeo,grassBladeMat,grassCount);
+  grassInst.receiveShadow=true;
+  const dummy=new THREE.Object3D();
+  for(let i=0;i<grassCount;i++){
+    const gx=(Math.random()-0.5)*(CITY_HALF*1.86);
+    const gz=(Math.random()-0.5)*(CITY_HALF*1.86);
+    dummy.position.set(gx,0.12,gz);
+    dummy.rotation.set((Math.random()-0.5)*0.35,Math.random()*Math.PI*2,(Math.random()-0.5)*0.35);
+    const sc=0.7+Math.random()*1.15;
+    dummy.scale.set(sc,sc*(0.7+Math.random()*0.7),sc);
+    dummy.updateMatrix();
+    grassInst.setMatrixAt(i,dummy.matrix);
+  }
+  grassInst.instanceMatrix.needsUpdate=true;
+  scene.add(grassInst);
+
+  // Árvores detalhadas com tronco, galhos primários/secundários e folhagem em camadas
+  function addBranchedTree(x,z,scale=1){
+    const tree=new THREE.Group();
+    const trunkH=3.4*scale;
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.24*scale,0.46*scale,trunkH,8),barkMat);
+    trunk.position.y=trunkH/2;trunk.castShadow=true;tree.add(trunk);
+
+    const branchSpecs=[
+      [0,trunkH*0.72,0,0.55,1.8*scale,0.13*scale],
+      [0,trunkH*0.82,0,-0.52,1.9*scale,0.13*scale],
+      [0,trunkH*0.78,0.48,0,1.75*scale,0.12*scale],
+      [0,trunkH*0.86,-0.46,0,1.7*scale,0.12*scale]
+    ];
+    branchSpecs.forEach(([bx,by,rz,rx,bLen,bRad])=>{
+      const br=new THREE.Mesh(new THREE.CylinderGeometry(bRad*0.6,bRad,bLen,6),barkMat);
+      br.position.set(bx+Math.sin(-rz)*bLen*0.35,by+bLen*0.32,bx*0+Math.sin(rx)*bLen*0.35);
+      br.rotation.set(rx,0,rz);br.castShadow=true;tree.add(br);
+
+      // Galho secundário + aglomerado de folhas na ponta
+      const tipX=br.position.x+Math.sin(-rz)*bLen*0.42;
+      const tipY=br.position.y+bLen*0.36;
+      const tipZ=br.position.z+Math.sin(rx)*bLen*0.42;
+      const twig=new THREE.Mesh(new THREE.CylinderGeometry(bRad*0.35,bRad*0.55,bLen*0.65,5),barkMat);
+      twig.position.set(tipX,tipY,tipZ);twig.rotation.set(rx*1.2,0.5,rz*1.2);tree.add(twig);
+
+      const foliage=new THREE.Mesh(
+        new THREE.DodecahedronGeometry(1.45*scale,1),
+        Math.random()<0.5?mossBushMat:vineMat
+      );
+      foliage.position.set(tipX,tipY+0.45*scale,tipZ);foliage.castShadow=true;tree.add(foliage);
+    });
+
+    const topCrown=new THREE.Mesh(new THREE.DodecahedronGeometry(1.85*scale,1),vineMat);
+    topCrown.position.set(0,trunkH+1.15*scale,0);topCrown.castShadow=true;tree.add(topCrown);
+
+    tree.position.set(x,0,z);scene.add(tree);
+    addCollider(x,z,0.95*scale,0.95*scale);
   }
 
   function addBuilding(cx,cz,w,h,d,colorHex,isShop=false,rotY=0){
@@ -255,6 +333,10 @@ window.onerror=function(msg,url,line){
     cabin.position.set(0,1.34,-0.2);cabin.castShadow=true;car.add(cabin);
     const mossPatch=new THREE.Mesh(new THREE.DodecahedronGeometry(0.9,1),carMossMat);
     mossPatch.position.set(-0.4,1.55,-0.1);car.add(mossPatch);
+    [[-1.02,0.34,1.35],[1.02,0.34,1.35],[-1.02,0.34,-1.35],[1.02,0.34,-1.35]].forEach(([wx,wy,wz])=>{
+      const wh=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.22,10),poleMat);
+      wh.rotation.z=Math.PI/2;wh.position.set(wx,wy,wz);car.add(wh);
+    });
     car.position.set(x,0,z);car.rotation.y=rotY;scene.add(car);
     const cos=Math.abs(Math.cos(rotY)),sin=Math.abs(Math.sin(rotY));
     addCollider(x,z,2.1*cos+4.2*sin,2.1*sin+4.2*cos);
@@ -272,31 +354,7 @@ window.onerror=function(msg,url,line){
     addCollider(x,z,0.45,0.45);
   }
 
-  function addTree(x,z,scale=1){
-    const tree=new THREE.Group();
-    const trunk=new THREE.Mesh(
-      new THREE.CylinderGeometry(0.32*scale,0.52*scale,3.6*scale,8),
-      new THREE.MeshStandardMaterial({color:0x3d3126,roughness:0.95})
-    );
-    trunk.position.y=1.8*scale;trunk.castShadow=true;tree.add(trunk);
-    const c1=new THREE.Mesh(new THREE.DodecahedronGeometry(2.6*scale,1),mossBushMat);
-    c1.position.y=4.3*scale;c1.castShadow=true;tree.add(c1);
-    const c2=new THREE.Mesh(new THREE.DodecahedronGeometry(1.95*scale,1),vineMat);
-    c2.position.set(1.1*scale,3.7*scale,0.7*scale);c2.castShadow=true;tree.add(c2);
-    tree.position.set(x,0,z);scene.add(tree);
-    addCollider(x,z,1.1*scale,1.1*scale);
-  }
-
-  for(let i=0;i<140;i++){
-    const gx=(Math.random()-0.5)*(CITY_HALF*1.82);
-    const gz=(Math.random()-0.5)*(CITY_HALF*1.82);
-    const tuft=new THREE.Mesh(
-      new THREE.ConeGeometry(0.35+Math.random()*0.5,0.35+Math.random()*0.45,5),
-      Math.random()<0.5?mossBushMat:vineMat
-    );
-    tuft.position.set(gx,0.18,gz);tuft.rotation.y=Math.random()*Math.PI*2;scene.add(tuft);
-  }
-
+  // Limites externos da cidade
   addWallSeg(0,3,-CITY_HALF,CITY_HALF*2,6,2,mossBushMat,true);
   addWallSeg(0,3,CITY_HALF,CITY_HALF*2,6,2,mossBushMat,true);
   addWallSeg(-CITY_HALF,3,0,2,6,CITY_HALF*2,mossBushMat,true);
@@ -330,10 +388,49 @@ window.onerror=function(msg,url,line){
   [[-7,-24],[7,-24],[-7,24],[7,24],[-27,-7],[-27,7],[27,-7],[27,7],[-41,-26],[41,-26],[-41,26],[41,26]].forEach((p,idx)=>{
     addStreetLamp(p[0],p[1],idx%2===0?0:Math.PI);
   });
-  addTree(-9,-9,1.2);addTree(9,-9,1.1);addTree(-9,9,1.15);addTree(9,9,1.25);
-  addTree(-26,-38,1.2);addTree(26,-38,1.1);addTree(-26,38,1.15);addTree(26,38,1.2);
 
-  // Ellie em 3ª pessoa
+  addBranchedTree(-9,-9,1.2);addBranchedTree(9,-9,1.1);addBranchedTree(-9,9,1.15);addBranchedTree(9,9,1.25);
+  addBranchedTree(-26,-38,1.2);addBranchedTree(26,-38,1.1);addBranchedTree(-26,38,1.15);addBranchedTree(26,38,1.2);
+
+  // Função auxiliar para adicionar olhos, sobrancelhas, nariz e boca em rostos
+  function addFaceFeatures(parent, opts){
+    const {
+      eyeY=0.15,eyeSpread=0.062,eyeZ=0.145,
+      irisColor=0x3f6212,browColor=0x5c291b,lipColor=0xb57664,
+      mouthY=0.05,mouthW=0.075,mouthH=0.018,openMouth=false
+    }=opts;
+
+    const scleraMat=new THREE.MeshBasicMaterial({color:0xf8fafc});
+    const irisMat=new THREE.MeshBasicMaterial({color:irisColor});
+    const browMat=new THREE.MeshBasicMaterial({color:browColor});
+    const noseMat=new THREE.MeshStandardMaterial({color:opts.skinColor||0xe3bc9f,roughness:0.65});
+    const mouthMat=new THREE.MeshBasicMaterial({color:openMouth?0x2a0909:lipColor});
+
+    [-1,1].forEach(side=>{
+      const eyeW=new THREE.Mesh(new THREE.BoxGeometry(0.036,0.024,0.016),scleraMat);
+      eyeW.position.set(side*eyeSpread,eyeY,eyeZ);
+      parent.add(eyeW);
+
+      const iris=new THREE.Mesh(new THREE.BoxGeometry(0.018,0.02,0.018),irisMat);
+      iris.position.set(side*eyeSpread,eyeY,eyeZ+0.003);
+      parent.add(iris);
+
+      const brow=new THREE.Mesh(new THREE.BoxGeometry(0.044,0.015,0.018),browMat);
+      brow.position.set(side*eyeSpread,eyeY+0.024,eyeZ);
+      brow.rotation.z=side*(opts.browTilt||0.08);
+      parent.add(brow);
+    });
+
+    const nose=new THREE.Mesh(new THREE.BoxGeometry(0.024,0.04,0.032),noseMat);
+    nose.position.set(0,eyeY-0.045,eyeZ+0.012);
+    parent.add(nose);
+
+    const mouth=new THREE.Mesh(new THREE.BoxGeometry(mouthW,mouthH,0.016),mouthMat);
+    mouth.position.set(0,mouthY,eyeZ);
+    parent.add(mouth);
+  }
+
+  // Ellie em 3ª pessoa com rosto detalhado (olhos, sobrancelhas, nariz, boca, cabelo e camisa cinza)
   const playerGroup=new THREE.Group();
   const greyShirtMat=new THREE.MeshStandardMaterial({color:0x7c8280,roughness:0.84});
   const skinMat=new THREE.MeshStandardMaterial({color:0xe3bc9f,roughness:0.66});
@@ -353,10 +450,21 @@ window.onerror=function(msg,url,line){
 
   const headPivot=new THREE.Group();
   headPivot.position.set(0,1.68,0.02);
-  const headMesh=new THREE.Mesh(new THREE.SphereGeometry(0.165,12,10),skinMat);
+  const headMesh=new THREE.Mesh(new THREE.SphereGeometry(0.165,14,12),skinMat);
   headMesh.scale.set(0.92,1.06,0.96);headMesh.position.y=0.14;headMesh.castShadow=true;headPivot.add(headMesh);
-  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(0.175,12,10),hairMat);
+
+  addFaceFeatures(headPivot,{
+    eyeY:0.155,eyeSpread:0.06,eyeZ:0.148,
+    irisColor:0x4d7c0f,browColor:0x6b3222,lipColor:0xb87565,
+    mouthY:0.055,mouthW:0.072,mouthH:0.016,skinColor:0xe3bc9f
+  });
+
+  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(0.175,14,12),hairMat);
   hairCap.scale.set(0.96,1.04,1.04);hairCap.position.set(0,0.16,-0.01);headPivot.add(hairCap);
+  const bangL=new THREE.Mesh(new THREE.BoxGeometry(0.055,0.09,0.07),hairMat);
+  bangL.position.set(-0.085,0.21,0.135);bangL.rotation.z=-0.22;headPivot.add(bangL);
+  const bangR=new THREE.Mesh(new THREE.BoxGeometry(0.055,0.09,0.07),hairMat);
+  bangR.position.set(0.085,0.21,0.135);bangR.rotation.z=0.22;headPivot.add(bangR);
   const bun=new THREE.Mesh(new THREE.SphereGeometry(0.085,8,8),hairMat);
   bun.position.set(0,0.14,-0.17);headPivot.add(bun);
   playerGroup.add(headPivot);
@@ -460,11 +568,12 @@ window.onerror=function(msg,url,line){
     weaponIdx=idx;reloading=false;syncWeaponUI();
   }
 
-  // Infectados com visual fúngico detalhado de TLOU (Clicker com rosto fendido e pústulas)
+  // Infectados com rostos expressivos (olhos, boca, sobrancelhas) + placas fúngicas de Clicker
   function createInfected(kind,x,z){
     const isClicker=kind==="clicker";
     const g=new THREE.Group();
-    const skinMat=new THREE.MeshStandardMaterial({color:isClicker?0x6c6258:0x786c5e,roughness:0.86,emissive:0x000000});
+    const skinHex=isClicker?0x6c6258:0x8a7968;
+    const skinMat=new THREE.MeshStandardMaterial({color:skinHex,roughness:0.86,emissive:0x000000});
     const tornMat=new THREE.MeshStandardMaterial({color:isClicker?0x362b25:0x343a32,roughness:0.92,emissive:0x000000});
 
     const torso=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.92,0.38),tornMat);
@@ -472,7 +581,7 @@ window.onerror=function(msg,url,line){
 
     const headPivot=new THREE.Group();
     headPivot.position.set(0,1.88,0.2);
-    
+
     const lowerHead=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.22,0.36),skinMat);
     lowerHead.position.y=-0.08;lowerHead.castShadow=true;headPivot.add(lowerHead);
 
@@ -484,7 +593,6 @@ window.onerror=function(msg,url,line){
       const darkSporeMat=new THREE.MeshStandardMaterial({color:0x543219,roughness:0.85});
       mats.push(fungMat1,fungMat2,darkSporeMat);
 
-      // Crânio partido ao meio em leque central fúngico
       const fPlateL=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.38,0.32),fungMat1);
       fPlateL.position.set(-0.16,0.16,0.05);fPlateL.rotation.z=0.32;fPlateL.rotation.y=-0.15;fPlateL.castShadow=true;
       headPivot.add(fPlateL);
@@ -493,7 +601,6 @@ window.onerror=function(msg,url,line){
       fPlateR.position.set(0.16,0.16,0.05);fPlateR.rotation.z=-0.32;fPlateR.rotation.y=0.15;fPlateR.castShadow=true;
       headPivot.add(fPlateR);
 
-      // Pústulas fúngicas e coroa de fungo superior
       const crest=new THREE.Mesh(new THREE.DodecahedronGeometry(0.24,0),fungMat2);
       crest.position.set(0,0.34,0.02);crest.castShadow=true;headPivot.add(crest);
 
@@ -502,17 +609,27 @@ window.onerror=function(msg,url,line){
       const sporeR=new THREE.Mesh(new THREE.SphereGeometry(0.13,6,6),darkSporeMat);
       sporeR.position.set(0.12,0.26,0.18);headPivot.add(sporeR);
 
-      // Crescimento fúngico nos ombros
+      // Boca rasgada/aberta do Clicker
+      const clickerMouth=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.065,0.03),new THREE.MeshBasicMaterial({color:0x290707}));
+      clickerMouth.position.set(0,-0.1,0.185);headPivot.add(clickerMouth);
+
       const shoulderFungL=new THREE.Mesh(new THREE.DodecahedronGeometry(0.18,0),fungMat1);
       shoulderFungL.position.set(-0.35,1.52,0.1);torso.add(shoulderFungL);
       const shoulderFungR=new THREE.Mesh(new THREE.DodecahedronGeometry(0.18,0),fungMat1);
       shoulderFungR.position.set(0.35,1.52,0.1);torso.add(shoulderFungR);
-    } else {
-      // Runner: cabeça humana deformada com pústulas menores na testa
-      const rHead=new THREE.Mesh(new THREE.SphereGeometry(0.18,10,10),skinMat);
+    }else{
+      const rHead=new THREE.Mesh(new THREE.SphereGeometry(0.18,12,10),skinMat);
       rHead.position.set(0,0.1,0);rHead.castShadow=true;headPivot.add(rHead);
-      const infectionMark=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.12,0.16),new THREE.MeshStandardMaterial({color:0x6b3a24}));
-      infectionMark.position.set(0,0.18,0.12);headPivot.add(infectionMark);
+
+      addFaceFeatures(headPivot,{
+        eyeY:0.12,eyeSpread:0.062,eyeZ:0.165,
+        irisColor:0xb91c1c,browColor:0x3f2318,lipColor:0x7f1d1d,
+        mouthY:0.02,mouthW:0.085,mouthH:0.028,openMouth:true,
+        browTilt:-0.2,skinColor:skinHex
+      });
+
+      const infectionMark=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.11,0.16),new THREE.MeshStandardMaterial({color:0x6b3a24}));
+      infectionMark.position.set(0,0.21,0.12);headPivot.add(infectionMark);
     }
 
     g.add(torso,headPivot);

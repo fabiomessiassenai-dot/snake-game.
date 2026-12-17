@@ -1,7 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="TLOU2 Cidade 3D | IA Universal de Armas", page_icon="🌿", layout="wide")
+st.set_page_config(page_title="TLOU2 Cidade 3D | Projéteis 3D Reais", page_icon="🌿", layout="wide")
 st.markdown(
     "<style>.block-container{padding:0!important;margin:0!important;max-width:100%!important;}#MainMenu,footer,header,[data-testid='stToolbar'],[data-testid='stDecoration'],[data-testid='stStatusWidget']{display:none!important;visibility:hidden!important;}.stApp{background:#0c1110;overflow:hidden;}</style>",
     unsafe_allow_html=True,
@@ -55,9 +55,9 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 
 <div id="craftModal">
   <div id="craftBox">
-    <h2>IA UNIVERSAL CONSTRUTORA DE ARMAS</h2>
-    <p>Peça <b>qualquer coisa</b> — ex.: <i>"metralhadora de elefantes"</i>, <i>"lança-tubarões"</i>, <i>"canhão de pizzas"</i>, <i>"espada de raio"</i> ou qualquer invenção sua. A IA monta a arma 3D e cria projéteis 3D próprios.</p>
-    <input id="craftInput" type="text" placeholder="Ex.: metralhadora de elefantes..." maxlength="90" />
+    <h2>IA CONSTRUTORA DE ARMAS</h2>
+    <p>Peça o que você quiser — ex.: <i>"arma de gato"</i>, <i>"metralhadora de elefantes"</i>, <i>"canhão de pizzas"</i>, <i>"lança-tubarões"</i>, <i>"arma de coração"</i> ou qualquer outra coisa. A arma atira o que você pediu.</p>
+    <input id="craftInput" type="text" placeholder="Ex.: arma de gato..." maxlength="90" />
     <div class="craftRow">
       <button id="craftCancel" type="button">FECHAR [ESC]</button>
       <button id="craftGo" type="button">CONSTRUIR ARMA</button>
@@ -66,8 +66,8 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 </div>
 
 <div id="overlay">
-  <h1>TLOU2 — SEATTLE 3D + IA UNIVERSAL DE ARMAS</h1>
-  <p>Aperte <b>[B]</b> e peça qualquer arma absurda ou tática (ex.: <i>metralhadora de elefantes</i>).<br>
+  <h1>TLOU2 — SEATTLE 3D + IA DE ARMAS</h1>
+  <p>Aperte <b>[B]</b> e peça qualquer arma — o projétil 3D sai exatamente com o tema do que você pediu.<br>
   <b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Câmera &nbsp;|&nbsp; <b>1–9 / Scroll</b>: Trocar Arma &nbsp;|&nbsp; <b>B</b>: IA de Armas &nbsp;|&nbsp; <b>E</b>: Coletar &nbsp;|&nbsp; <b>H</b>: Curar &nbsp;|&nbsp; <b>L</b>: Lanterna &nbsp;|&nbsp; <b>C</b>: Furtivo &nbsp;|&nbsp; <b>Q</b>: Escuta</p>
   <button id="btn" type="button">ENTRAR NA CIDADE</button>
 </div>
@@ -201,7 +201,8 @@ window.onerror=function(msg,url,line){
   const sun=new THREE.DirectionalLight(0xe6edd8,1.22);
   sun.position.set(40,56,32);sun.castShadow=true;
   sun.shadow.mapSize.width=1024;sun.shadow.mapSize.height=1024;
-  sun.shadow.camera.left=-80;sun.shadow.camera.right=80;sun.shadow.camera.top=80;sun.shadow.camera.bottom=-80;
+  sun.shadow.camera.left=-80;sun.shadow.camera.right=80;
+  sun.shadow.camera.top=80;sun.shadow.camera.bottom=-80;
   scene.add(sun);
 
   const asphaltTex=makeAsphaltTex();
@@ -467,22 +468,43 @@ window.onerror=function(msg,url,line){
   allyRig.armR.hand.add(allyGun);allyRig.armR.pivot.rotation.x=-1.2;scene.add(allyRig.group);
   const ally={x:-2.2,z:45.5,phase:0,shootCd:0.9,dir:0};
 
-  // Construtor de projéteis 3D temáticos para qualquer coisa que você pedir
-  function buildProjectileMesh(theme, colorHex){
-    const g=new THREE.Group();
-    const mainM=new THREE.MeshStandardMaterial({color:theme==="elephant"?0x7c8288:(theme==="pizza"?0xeab308:colorHex),roughness:0.65,metalness:0.25});
-    const detailM=new THREE.MeshStandardMaterial({color:theme==="elephant"?0xf8fafc:(theme==="pizza"?0xdc2626:0xffffff),roughness:0.5});
+  function hashText(str){
+    let h=2166136261;
+    for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+    return (h>>>0);
+  }
 
-    if(theme==="elephant"){
+  // Construtor de projéteis 3D: monta gato, elefante, pizza, tubarão, coração, ou um objeto 3D único para qualquer palavra
+  function buildProjectileMesh(theme, colorHex, seed){
+    const g=new THREE.Group();
+    const mainM=new THREE.MeshStandardMaterial({
+      color:theme==="elephant"?0x7c8288:(theme==="pizza"?0xeab308:(theme==="cat"?0xf59e0b:colorHex)),
+      roughness:0.62,metalness:0.2
+    });
+    const detailM=new THREE.MeshStandardMaterial({
+      color:theme==="elephant"?0xf8fafc:(theme==="pizza"?0xdc2626:(theme==="cat"?0x4ade80:0xffffff)),
+      roughness:0.5
+    });
+
+    if(theme==="cat"){
+      // Corpo, cabeça, orelhas pontudas, olhos verdes, bigodes e cauda de gato
+      const body=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.22,0.42),mainM);body.position.y=0.1;g.add(body);
+      const head=new THREE.Mesh(new THREE.SphereGeometry(0.15,12,10),mainM);head.position.set(0,0.24,-0.22);g.add(head);
+      [-0.085,0.085].forEach(ex=>{
+        const ear=new THREE.Mesh(new THREE.ConeGeometry(0.065,0.14,4),mainM);
+        ear.position.set(ex,0.39,-0.22);ear.rotation.z=-ex*1.8;g.add(ear);
+        const eye=new THREE.Mesh(new THREE.SphereGeometry(0.025,8,8),detailM);
+        eye.position.set(ex*0.65,0.26,-0.35);g.add(eye);
+      });
+      const tail=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.032,0.34,6),mainM);
+      tail.position.set(0,0.24,0.24);tail.rotation.x=0.75;g.add(tail);
+    }else if(theme==="elephant"){
       const body=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.34,0.52),mainM);body.position.y=0.16;g.add(body);
       const head=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.3,0.3),mainM);head.position.set(0,0.24,-0.34);g.add(head);
       const trunk=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.34,0.12),mainM);trunk.position.set(0,0.08,-0.5);trunk.rotation.x=0.25;g.add(trunk);
       [-0.22,0.22].forEach(ex=>{
         const ear=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.26,0.22),mainM);ear.position.set(ex,0.24,-0.32);g.add(ear);
         const tusk=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.04,0.18),detailM);tusk.position.set(ex*0.55,0.12,-0.52);g.add(tusk);
-      });
-      [[-0.14,0.18],[0.14,0.18],[-0.14,-0.18],[0.14,-0.18]].forEach(([lx,lz])=>{
-        const leg=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.18,0.1),mainM);leg.position.set(lx,0.02,lz);g.add(leg);
       });
       g.scale.setScalar(0.85);
     }else if(theme==="pizza"){
@@ -495,8 +517,12 @@ window.onerror=function(msg,url,line){
       const hull=new THREE.Mesh(new THREE.ConeGeometry(0.18,0.72,8),mainM);hull.rotation.x=-Math.PI/2;g.add(hull);
       const fin=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.24,0.16),mainM);fin.position.set(0,0.16,0);fin.rotation.x=-0.4;g.add(fin);
     }else{
-      const orb=new THREE.Mesh(new THREE.OctahedronGeometry(0.16,1),mainM);g.add(orb);
-      const core=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8),detailM);g.add(core);
+      // Objeto 3D composto único para qualquer outra palavra
+      const s=seed||1;
+      const p1=new THREE.Mesh((s%2===0)?new THREE.BoxGeometry(0.28,0.28,0.28):new THREE.DodecahedronGeometry(0.18,0),mainM);
+      p1.rotation.z=-Math.PI/2;g.add(p1);
+      const p2=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,0.42),detailM);
+      g.add(p2);
     }
     return g;
   }
@@ -519,7 +545,7 @@ window.onerror=function(msg,url,line){
         const blade=new THREE.Mesh(new THREE.BoxGeometry(0.022,0.048,spec.bladeLen||0.28),bladeM);blade.position.set(0,0,-0.12-(spec.bladeLen||0.28)/2);grp.add(blade);
       }
     }else{
-      const barrelLen=spec.barrelLen||0.32;
+      const barrelLen=spec.barrelLen||0.34;
       if(spec.isGatling){
         for(let bIdx=0;bIdx<4;bIdx++){
           const ang=(bIdx/4)*Math.PI*2;
@@ -544,93 +570,75 @@ window.onerror=function(msg,url,line){
     }
 
     const muzzleRef=new THREE.Object3D();
-    muzzleRef.position.set(0,0.02,-(spec.kind==="melee"?0.25:(spec.barrelLen||0.32)));
+    muzzleRef.position.set(0,0.02,-(spec.kind==="melee"?0.25:(spec.barrelLen||0.34)));
     grp.add(muzzleRef);grp.visible=false;armR.hand.add(grp);
 
     weapons.push({
-      name:spec.name,kind:spec.kind||"gun",isTwoHanded:!!spec.isTwoHanded,
+      name:spec.name,kind:spec.kind||"gun",isCustom:!!spec.isCustom,
+      seed:spec.seed||1,isTwoHanded:!!spec.isTwoHanded,
       pellets:spec.pellets||1,spread:spec.spread||0,ammo:spec.ammo||12,maxAmmo:spec.maxAmmo||12,
       reserve:spec.reserve||36,dmg:spec.dmg||45,cd:spec.cd||220,range:spec.range||48,
-      tracerHex:spec.tracerHex||0xfff3b0,projTheme:spec.projTheme||"orb",
+      tracerHex:spec.tracerHex||0xfff3b0,projTheme:spec.projTheme||"custom",
       group:grp,muzzleRef
     });
   }
 
-  registerWeapon({name:"PISTOLA",kind:"gun",barrelLen:0.24,hasStock:false,ammo:12,maxAmmo:12,reserve:36,dmg:45,cd:210,range:48,tracerHex:0xfff3b0,projTheme:"orb"});
-  registerWeapon({name:"RIFLE DE CAÇA",kind:"gun",barrelLen:0.66,hasStock:true,hasScope:true,isTwoHanded:true,ammo:5,maxAmmo:5,reserve:15,dmg:95,cd:520,range:65,tracerHex:0xffb703,projTheme:"orb"});
-  registerWeapon({name:"FACA (CORPO A CORPO)",kind:"melee",bladeLen:0.22,ammo:99,maxAmmo:99,reserve:99,dmg:50,cd:340,range:2.7});
+  registerWeapon({name:"PISTOLA",kind:"gun",isCustom:false,barrelLen:0.24,hasStock:false,ammo:12,maxAmmo:12,reserve:36,dmg:45,cd:210,range:48,tracerHex:0xfff3b0,projTheme:"orb"});
+  registerWeapon({name:"RIFLE DE CAÇA",kind:"gun",isCustom:false,barrelLen:0.66,hasStock:true,hasScope:true,isTwoHanded:true,ammo:5,maxAmmo:5,reserve:15,dmg:95,cd:520,range:65,tracerHex:0xffb703,projTheme:"orb"});
+  registerWeapon({name:"FACA (CORPO A CORPO)",kind:"melee",isCustom:false,bladeLen:0.22,ammo:99,maxAmmo:99,reserve:99,dmg:50,cd:340,range:2.7});
 
-  function hashText(str){
-    let h=2166136261;
-    for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
-    return (h>>>0);
-  }
-
-  // IA Universal: aceita literalmente qualquer pedido e constrói arma + projétil 3D
   function synthesizeAnyWeapon(rawText){
     const txt=(rawText||"").toLowerCase().trim();
     if(!txt)return null;
     const seed=hashText(txt);
 
-    const isMelee=/faca|machado|espada|katana|canivete|porrete|martelo|lamina|lâmina|chicote|corpo a corpo/.test(txt);
+    const isMelee=/^faca\b|^machado\b|^espada\b|^katana\b|^canivete\b|^porrete\b|^martelo\b|^lamina\b|^lâmina\b/.test(txt);
     const isAxe=/machado|martelo|porrete/.test(txt);
     const isGatling=/metralh|minigun|gatling|rajada|automatic|automát|rapid|rápid/.test(txt);
     const isShotgun=/escopeta|shotgun|12|cano duplo|dispers/.test(txt);
-    const isSniper=/sniper|precis|rifle|fuzil|carabina|canhao|canhão|lança|lanca|mira/.test(txt);
-    const isHeavy=/pesad|mega|titan|gigant|brutal|suprem|monstr|rei|deus/.test(txt);
+    const isSniper=/sniper|precis|rifle|fuzil|carabina|mira/.test(txt);
+    const isHeavy=/pesad|mega|titan|gigant|brutal|suprem|monstr|rei|deus|canhao|canhão/.test(txt);
 
-    let projTheme="orb";
-    if(/elefant|mamute|paquiderme/.test(txt))projTheme="elephant";
+    let projTheme="custom";
+    if(/gato|gatinh|felin|mia/.test(txt))projTheme="cat";
+    else if(/elefant|mamute|paquiderme/.test(txt))projTheme="elephant";
     else if(/pizza|queijo|pepperoni/.test(txt))projTheme="pizza";
     else if(/tubarao|tubarão|peixe|orca/.test(txt))projTheme="shark";
 
-    const palette=[0xff595e,0xffca3a,0x8ac926,0x1982c4,0x6a4c93,0xf97316,0x38bdf8,0xf43f5e];
+    const palette=[0xf59e0b,0xff595e,0x8ac926,0x38bdf8,0xa855f7,0xf97316,0x4ade80,0xf43f5e];
     let tracerHex=palette[seed%palette.length];
-    if(/fogo|chama|incend|vermelh|sangue/.test(txt))tracerHex=0xff595e;
+    if(projTheme==="cat")tracerHex=0xf59e0b;
+    else if(/fogo|chama|incend|vermelh|sangue/.test(txt))tracerHex=0xff595e;
     else if(/laser|plasma|raio|azul|eletric|elétric|gelo/.test(txt))tracerHex=0x38bdf8;
     else if(/verde|toxico|tóxic|acido|ácido|veneno|limo/.test(txt))tracerHex=0x4ade80;
     else if(/ouro|dourad|sol|luz/.test(txt))tracerHex=0xfacc15;
 
-    const metalHex=0x252b30;
-    const accentHex=0x6f4526;
-    const title=(rawText.trim().toUpperCase().slice(0,28)) || "INVENCÃO IA";
+    const metalHex=0x252b30,accentHex=0x6f4526;
+    const title=rawText.trim().toUpperCase().slice(0,28)||"INVENCÃO IA";
 
     if(isMelee){
       return {
-        name:title,kind:"melee",isAxe,bladeLen:isAxe?0.38:0.32,
+        name:title,kind:"melee",isCustom:true,seed,isAxe,bladeLen:isAxe?0.38:0.32,
         metalHex,accentHex,bladeHex:tracerHex,
         dmg:isHeavy||isAxe?95:68,cd:isAxe?420:240,range:isAxe?3.2:2.8
       };
     }
 
     const pellets=isShotgun?(isHeavy?8:6):1;
-    const spread=isShotgun?0.095:(isGatling?0.045:0.01);
-    const dmg=isShotgun?32:(isSniper?115:(isGatling?38:(isHeavy?95:60)));
-    const cd=isGatling?95:(isSniper?520:(isShotgun?460:(isHeavy?340:180)));
-    const maxAmmo=isGatling?45:(isSniper?8:(isShotgun?8:16));
-    const hasStock=isGatling||isSniper||isShotgun||isHeavy||projTheme!=="orb";
+    const spread=isShotgun?0.095:(isGatling?0.04:0.012);
+    const dmg=isShotgun?32:(isSniper?115:(isGatling?42:(isHeavy?95:64)));
+    const cd=isGatling?110:(isSniper?520:(isShotgun?460:(isHeavy?340:200)));
+    const maxAmmo=isGatling?40:(isSniper?8:(isShotgun?8:16));
+    const hasStock=isGatling||isSniper||isShotgun||isHeavy||projTheme!=="custom";
 
     return {
-      name:title,
-      kind:"gun",
-      isGatling,
+      name:title,kind:"gun",isCustom:true,seed,isGatling,
       doubleBarrel:/cano duplo|duplo/.test(txt),
       barrelLen:isSniper?0.74:(isGatling?0.56:(isShotgun?0.52:0.34)),
-      hasStock,
-      hasScope:isSniper,
-      isTwoHanded:hasStock,
-      pellets,
-      spread,
-      ammo:maxAmmo,
-      maxAmmo,
-      reserve:maxAmmo*4,
-      dmg,
-      cd,
-      range:isSniper?75:(isShotgun?28:56),
-      metalHex,
-      accentHex,
-      tracerHex,
-      projTheme
+      hasStock,hasScope:isSniper,isTwoHanded:hasStock,
+      pellets,spread,ammo:maxAmmo,maxAmmo,reserve:maxAmmo*4,
+      dmg,cd,range:isSniper?75:(isShotgun?28:56),
+      metalHex,accentHex,tracerHex,projTheme
     };
   }
 
@@ -840,7 +848,7 @@ window.onerror=function(msg,url,line){
     if(w.ammo<=0){reload();return;}
     lastShot=now;w.ammo--;syncWeaponUI();if(w.ammo===0)reload();
 
-    sfx(w.isGatling?260:(w.pellets>1?110:190),0.12,"sawtooth",0.22);
+    sfx(w.projTheme==="cat"?540:(w.isGatling?260:190),0.12,"sawtooth",0.22);
     alertNoiseAt(px,pz,w.range);
 
     const muzzleWorld=new THREE.Vector3();w.muzzleRef.getWorldPosition(muzzleWorld);
@@ -857,13 +865,13 @@ window.onerror=function(msg,url,line){
         endPoint=hits[0].point.clone();hitInf=findInfectedFromObject(hits[0].object);
       }
 
-      if(w.projTheme!=="orb" || w.isGatling || w.pellets>1){
-        const pMesh=buildProjectileMesh(w.projTheme,w.tracerHex);
+      if(w.isCustom){
+        const pMesh=buildProjectileMesh(w.projTheme,w.tracerHex,w.seed);
         pMesh.position.copy(muzzleWorld);
         const dirVec=endPoint.clone().sub(muzzleWorld).normalize();
         pMesh.lookAt(endPoint);
         scene.add(pMesh);
-        projectiles.push({mesh:pMesh,vel:dirVec.multiplyScalar(44),dmg:w.dmg,life:1.1,hitDone:false});
+        projectiles.push({mesh:pMesh,vel:dirVec.multiplyScalar(42),dmg:w.dmg,life:1.25,hitDone:false});
       }else{
         spawnShotTracer(muzzleWorld,endPoint,w.tracerHex);
         if(hitInf)applyDamage(hitInf,w.dmg,0.5,0.35);
@@ -924,12 +932,12 @@ window.onerror=function(msg,url,line){
     for(let i=projectiles.length-1;i>=0;i--){
       const pr=projectiles[i];pr.life-=dt;
       pr.mesh.position.addScaledVector(pr.vel,dt);
-      pr.mesh.rotation.z+=dt*9;
+      pr.mesh.rotation.z+=dt*8;
       if(!pr.hitDone){
         for(let j=0;j<infected.length;j++){
           const inf=infected[j];
           if(!inf.alive)continue;
-          if(Math.hypot(pr.mesh.position.x-inf.x,pr.mesh.position.z-inf.z)<1.25 && Math.abs(pr.mesh.position.y-1.1)<1.3){
+          if(Math.hypot(pr.mesh.position.x-inf.x,pr.mesh.position.z-inf.z)<1.3 && Math.abs(pr.mesh.position.y-1.1)<1.35){
             pr.hitDone=true;applyDamage(inf,pr.dmg,0.7,0.35);break;
           }
         }

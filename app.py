@@ -57,7 +57,6 @@ game_html = """
         box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
         background: #578a34;
     }
-    /* Barra superior idêntica ao Google Snake */
     .top-bar {
         display: flex;
         align-items: center;
@@ -96,7 +95,6 @@ game_html = """
     .icon-btn:hover {
         background: rgba(255, 255, 255, 0.14);
     }
-    /* Moldura verde do tabuleiro */
     .board-frame {
         position: relative;
         width: 100%;
@@ -111,7 +109,6 @@ game_html = """
         height: 100%;
         outline: none;
     }
-    /* Overlay estilo Google Snake */
     .overlay {
         position: absolute;
         inset: 0;
@@ -183,7 +180,6 @@ game_html = """
     <div class="top-bar">
         <div class="score-group">
             <div class="score-box">
-                <!-- Ícone Maçã SVG -->
                 <svg width="26" height="26" viewBox="0 0 32 32">
                     <path d="M16 9 C16 4, 21 2, 23 3 C22 7, 19 9, 16 9 Z" fill="#63c737"/>
                     <path d="M16 9 C15 5, 13 4, 13 4" stroke="#6d4c41" stroke-width="2.6" stroke-linecap="round" fill="none"/>
@@ -194,7 +190,6 @@ game_html = """
                 <span id="scoreText">0</span>
             </div>
             <div class="score-box">
-                <!-- Ícone Troféu SVG -->
                 <svg width="25" height="25" viewBox="0 0 32 32">
                     <path d="M9 5 H23 V13 C23 17.5 19.8 21 16 21 C12.2 21 9 17.5 9 13 Z" fill="#f7c91e"/>
                     <path d="M9 7 H5 C5 11.5 6.8 14 9 14" stroke="#f7c91e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
@@ -207,3 +202,7 @@ game_html = """
         </div>
         <button id="soundBtn" class="icon-btn" title="Som">
             <svg id="soundOnIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+            </svg>
+            <svg id="soundOffIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.

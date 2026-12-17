@@ -1,7 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="TLOU2 Cidade 3D | Corrigido e Refinado", page_icon="🌿", layout="wide")
+st.set_page_config(page_title="TLOU2 Cidade 3D | Escada Funcional e Mecânicas", page_icon="🌿", layout="wide")
 st.markdown(
     "<style>.block-container{padding:0!important;margin:0!important;max-width:100%!important;}#MainMenu,footer,header,[data-testid='stToolbar'],[data-testid='stDecoration'],[data-testid='stStatusWidget']{display:none!important;visibility:hidden!important;}.stApp{background:#0c1110;overflow:hidden;}</style>",
     unsafe_allow_html=True,
@@ -18,19 +18,20 @@ html,body{overflow:hidden;background:#0c1110;width:100vw;height:100vh;position:f
 canvas{display:block;width:100%;height:100%;cursor:crosshair}
 #err{position:fixed;top:0;left:0;right:0;background:#991b1b;color:#fff;padding:8px;font-size:13px;z-index:99;display:none}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5;display:none;color:#f1f5f9;font-weight:bold;text-shadow:1px 1px 4px #000}
-#topBar{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(13,19,17,.84);border:1px solid rgba(163,177,138,.28);padding:8px 22px;border-radius:6px;font-size:15px;display:flex;gap:18px}
-#listenTag{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:rgba(217,119,6,.9);color:#090d16;padding:4px 14px;border-radius:999px;font-size:12px;display:none}
+#topBar{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(13,19,17,.84);border:1px solid rgba(163,177,138,.28);padding:8px 22px;border-radius:6px;font-size:15px;display:flex;gap:16px;white-space:nowrap}
+#listenTag{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:rgba(217,119,6,.92);color:#090d16;padding:4px 14px;border-radius:999px;font-size:12px;display:none}
+#promptTag{position:absolute;top:62%;left:50%;transform:translate(-50%,-50%);background:rgba(13,19,17,.9);border:1px solid rgba(233,237,201,.55);color:#fef08a;padding:7px 16px;border-radius:6px;font-size:13px;display:none}
 #fsBtn{position:fixed;top:14px;right:18px;pointer-events:auto;background:rgba(15,23,42,.86);color:#f8fafc;border:1px solid rgba(255,255,255,.22);padding:8px 14px;border-radius:6px;font-size:12px;cursor:pointer;z-index:16}
 #fsBtn:hover{border-color:#a3b18a;color:#dad7cd}
-#botLeft{position:absolute;bottom:16px;left:20px;background:rgba(13,19,17,.84);border-left:4px solid #4ade80;padding:10px 16px;border-radius:4px;font-size:20px}
-#botRight{position:absolute;bottom:16px;right:20px;background:rgba(13,19,17,.84);border-right:4px solid #e09f3e;padding:10px 16px;border-radius:4px;font-size:18px;text-align:right}
+#botLeft{position:absolute;bottom:16px;left:20px;background:rgba(13,19,17,.84);border-left:4px solid #4ade80;padding:10px 16px;border-radius:4px;font-size:18px;line-height:1.35}
+#botRight{position:absolute;bottom:16px;right:20px;background:rgba(13,19,17,.84);border-right:4px solid #e09f3e;padding:10px 16px;border-radius:4px;font-size:18px;text-align:right;line-height:1.35}
 #controlsTip{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(13,19,17,.84);border:1px solid rgba(255,255,255,.14);padding:7px 16px;border-radius:6px;font-size:12px;color:#cbd5e1;white-space:nowrap}
 #reticle{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:14px;border:1.5px solid rgba(248,250,252,.88);border-radius:50%;pointer-events:none;z-index:10;display:none}
 #dmgTint{position:fixed;inset:0;background:radial-gradient(circle,transparent 42%,rgba(153,27,27,.62) 100%);pointer-events:none;opacity:0;z-index:9;transition:opacity 0.12s}
 #banner{position:fixed;top:36%;left:50%;transform:translate(-50%,-50%);background:rgba(11,15,14,.92);border:1px solid rgba(163,177,138,.55);color:#e9edc9;padding:14px 32px;border-radius:8px;font-size:24px;font-weight:900;pointer-events:none;z-index:15;display:none;text-align:center}
 #overlay{position:fixed;inset:0;background:rgba(11,15,14,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f8fafc;z-index:20;text-align:center;padding:18px}
 #overlay h1{font-size:34px;color:#dad7cd;letter-spacing:1.5px}
-#overlay p{color:#a3b18a;font-size:14px;line-height:1.65;max-width:820px}
+#overlay p{color:#a3b18a;font-size:14px;line-height:1.65;max-width:860px}
 #btn{background:#a3b18a;color:#0c1110;border:none;padding:13px 40px;font-size:18px;font-weight:900;border-radius:6px;cursor:pointer}
 #btn:hover{background:#ccd5ae}
 </style>
@@ -40,24 +41,26 @@ canvas{display:block;width:100%;height:100%;cursor:crosshair}
 <div id="err"></div>
 <div id="dmgTint"></div>
 <div id="banner"></div>
+<div id="promptTag"></div>
 <button id="fsBtn" type="button">TELA CHEIA [F]</button>
 <div id="overlay">
-  <h1>TLOU2 — CIDADE 3D (BUGS CORRIGIDOS)</h1>
-  <p>Rosto, braços e armas alinhados, tiros acertando cabeça/corpo dos infectados, câmera segura contra paredes, casas de 2 andares e lojas temáticas.<br>
-  <b>1 / 2 / 3 / Scroll</b>: Pistola, Rifle ou Faca &nbsp;|&nbsp; <b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Câmera<br>
-  <b>C / Ctrl</b>: Furtivo &nbsp;|&nbsp; <b>Q</b>: Modo Escuta &nbsp;|&nbsp; <b>Botão Direito / X</b>: Mirar &nbsp;|&nbsp; <b>Clique / Espaço</b>: Atirar / Golpear</p>
+  <h1>TLOU2 — SEATTLE 3D (ESCADA REAL & SUPRIMENTOS)</h1>
+  <p>Escadas alinhadas para subir ao 2º andar, lojas temáticas com suprimentos, lanterna, kits médicos e infectados detalhados.<br>
+  <b>WASD</b>: Mover &nbsp;|&nbsp; <b>Mouse / Setas ← →</b>: Câmera &nbsp;|&nbsp; <b>1/2/3/Scroll</b>: Armas &nbsp;|&nbsp; <b>E</b>: Coletar &nbsp;|&nbsp; <b>H</b>: Curar &nbsp;|&nbsp; <b>L</b>: Lanterna &nbsp;|&nbsp; <b>C</b>: Furtivo &nbsp;|&nbsp; <b>Q</b>: Escuta</p>
   <button id="btn" type="button">ENTRAR NA CIDADE</button>
 </div>
 <div id="reticle"></div>
 <div id="hud">
   <div id="topBar">
-    <span>INFECTADOS RESTANTES: <span id="remCount">0</span></span>
+    <span>INFECTADOS: <span id="remCount">0</span></span>
+    <span>|</span>
+    <span>KITS: <span id="medCount">1</span> [H]</span>
     <span>|</span>
     <span>MODO: <span id="modeLabel">EXPLORAR</span></span>
   </div>
   <div id="listenTag">MODO ESCUTA ATIVO</div>
   <div id="botLeft">✚ <span id="hpVal">100</span></div>
-  <div id="controlsTip"><b>1/2/3</b>: Armas &nbsp;|&nbsp; <b>WASD</b>: Mover &nbsp;|&nbsp; <b>C</b>: Furtivo &nbsp;|&nbsp; <b>Q</b>: Escuta &nbsp;|&nbsp; <b>Clique</b>: Atirar / Golpear</div>
+  <div id="controlsTip"><b>WASD</b>: Mover &nbsp;|&nbsp; <b>1/2/3</b>: Armas &nbsp;|&nbsp; <b>E</b>: Coletar &nbsp;|&nbsp; <b>H</b>: Curar &nbsp;|&nbsp; <b>L</b>: Lanterna &nbsp;|&nbsp; <b>C</b>: Furtivo &nbsp;|&nbsp; <b>Q</b>: Escuta</div>
   <div id="botRight"><div id="weapName">PISTOLA</div><span id="ammoVal">12</span> / <span id="resVal">36</span></div>
 </div>
 </div>
@@ -77,7 +80,8 @@ window.onerror=function(msg,url,line){
 
   const root=document.getElementById("gameRoot"),fsBtn=document.getElementById("fsBtn");
   const ov=document.getElementById("overlay"),btn=document.getElementById("btn"),hud=document.getElementById("hud"),ret=document.getElementById("reticle");
-  const remCount=document.getElementById("remCount"),modeLabel=document.getElementById("modeLabel"),listenTag=document.getElementById("listenTag");
+  const remCount=document.getElementById("remCount"),medCount=document.getElementById("medCount"),modeLabel=document.getElementById("modeLabel");
+  const listenTag=document.getElementById("listenTag"),promptTag=document.getElementById("promptTag");
   const hpVal=document.getElementById("hpVal"),ammoVal=document.getElementById("ammoVal"),resVal=document.getElementById("resVal"),weapName=document.getElementById("weapName");
   const banner=document.getElementById("banner"),dmgTint=document.getElementById("dmgTint");
 
@@ -177,7 +181,8 @@ window.onerror=function(msg,url,line){
   renderer.toneMappingExposure=1.06;
   root.appendChild(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xb7c9b0,0x241d15,0.96));
+  const hemiLight=new THREE.HemisphereLight(0xb7c9b0,0x241d15,0.96);
+  scene.add(hemiLight);
   const sun=new THREE.DirectionalLight(0xe6edd8,1.22);
   sun.position.set(40,56,32);sun.castShadow=true;
   sun.shadow.mapSize.width=1024;sun.shadow.mapSize.height=1024;
@@ -204,16 +209,24 @@ window.onerror=function(msg,url,line){
   const carRustMat=new THREE.MeshStandardMaterial({color:0x4f3d34,roughness:0.84,metalness:0.25});
   const carMossMat=new THREE.MeshStandardMaterial({color:0x3c5e32,roughness:0.9});
   const stripeMat=new THREE.MeshBasicMaterial({color:0xd6d3c4,transparent:true,opacity:0.45});
-  const colliders=[];
 
-  function addCollider(x,z,bw,bd){
-    colliders.push({minX:x-bw/2,maxX:x+bw/2,minZ:z-bd/2,maxZ:z+bd/2});
+  // colliders: {minX,maxX,minZ,maxZ,minY,maxY} -> permite passar sob/sobre plataformas e subir escadas
+  const colliders=[];
+  // walkSurfaces: {minX,maxX,minZ,maxZ,topY} -> pisos superiores e degraus caminháveis
+  const walkSurfaces=[];
+  const pickups=[];
+
+  function addCollider(x,z,bw,bd,minY=0,maxY=99){
+    colliders.push({minX:x-bw/2,maxX:x+bw/2,minZ:z-bd/2,maxZ:z+bd/2,minY,maxY});
+  }
+  function addWalkSurface(x,z,bw,bd,topY){
+    walkSurfaces.push({minX:x-bw/2,maxX:x+bw/2,minZ:z-bd/2,maxZ:z+bd/2,topY});
   }
 
   function addWallSeg(x,y,z,bw,bh,bd,mat,collide=true){
     const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),mat);
     m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);
-    if(collide)addCollider(x,z,bw,bd);
+    if(collide)addCollider(x,z,bw,bd,y-bh/2,y+bh/2);
     return m;
   }
 
@@ -288,9 +301,25 @@ window.onerror=function(msg,url,line){
     topCrown.position.set(0,trunkH+1.15*scale,0);topCrown.castShadow=true;tree.add(topCrown);
 
     tree.position.set(x,0,z);scene.add(tree);
-    addCollider(x,z,0.95*scale,0.95*scale);
+    addCollider(x,z,0.95*scale,0.95*scale,0,5);
   }
 
+  function addPickupItem(x,y,z,type){
+    const isMed=type==="med";
+    const box=new THREE.Mesh(
+      new THREE.BoxGeometry(0.45,0.28,0.35),
+      new THREE.MeshStandardMaterial({
+        color:isMed?0xe2e8f0:0xd97706,
+        emissive:isMed?0x16a34a:0xb45309,
+        emissiveIntensity:0.45,
+        roughness:0.5
+      })
+    );
+    box.position.set(x,y+0.14,z);box.castShadow=true;scene.add(box);
+    pickups.push({x,y,z,type,mesh:box,collected:false});
+  }
+
+  // Casas com escada reta e caminhável até o 2º andar + lojas temáticas com suprimentos
   function addBuilding(opts){
     const {cx,cz,w,h,d,colorHex,floors=1,isShop=false,rotY=0,shopLabel="",signBg="#2f3e34",signFg="#e9edc9",awningColor=0x3a4f41}=opts;
     const wMat=new THREE.MeshStandardMaterial({
@@ -300,16 +329,20 @@ window.onerror=function(msg,url,line){
       roughness:0.88
     });
     const t=0.45,doorGap=3.4,sideW=(w-doorGap)/2;
+    const cos=Math.cos(rotY),sin=Math.sin(rotY);
 
-    function placeWall(lx,ly,lz,bw,bh,bd,collide=true,mat=wMat){
-      const cos=Math.cos(rotY),sin=Math.sin(rotY);
-      const wx=cx+lx*cos+lz*sin;
-      const wz=cz-lx*sin+lz*cos;
+    function toWorld(lx,lz){
+      return {wx:cx+lx*cos+lz*sin, wz:cz-lx*sin+lz*cos};
+    }
+
+    function placeWall(lx,ly,lz,bw,bh,bd,collide=true,mat=wMat,walkTop=false){
+      const {wx,wz}=toWorld(lx,lz);
       const effW=Math.abs(bw*cos)+Math.abs(bd*sin);
       const effD=Math.abs(bw*sin)+Math.abs(bd*cos);
       const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),mat);
       m.position.set(wx,ly,wz);m.rotation.y=rotY;m.castShadow=true;m.receiveShadow=true;scene.add(m);
-      if(collide)addCollider(wx,wz,effW,effD);
+      if(collide)addCollider(wx,wz,effW,effD,ly-bh/2,ly+bh/2);
+      if(walkTop)addWalkSurface(wx,wz,effW,effD,ly+bh/2);
     }
 
     placeWall(0,h/2,-d/2,w,h,t,true);
@@ -323,16 +356,31 @@ window.onerror=function(msg,url,line){
     placeWall(w/2+0.03,2.2,d*0.12,0.12,1.2,1.3,false,winMat);
 
     if(floors===2){
+      const floor2Y=3.8;
       placeWall(-w*0.26,5.4,d/2+0.04,1.5,1.4,0.12,false,winMat);
       placeWall(w*0.26,5.4,d/2+0.04,1.5,1.4,0.12,false,winMat);
       placeWall(-w/2-0.03,5.4,0,0.12,1.4,1.6,false,winMat);
       placeWall(w/2+0.03,5.4,0,0.12,1.4,1.6,false,winMat);
       placeWall(0,4.05,d/2+0.85,w*0.62,0.18,1.5,false,trimMat);
       placeWall(0,4.55,d/2+1.52,w*0.62,0.85,0.12,false,poleMat);
-      for(let s=0;s<6;s++){
-        placeWall(w*0.28,0.35+s*0.48,-d*0.28+s*0.52,1.5,0.22,0.55,false,trimMat);
+
+      // Piso superior caminhável (lado esquerdo e traseiro, deixando vão aberto perto da escada)
+      placeWall(-w*0.18,floor2Y-0.11,-d*0.12,w*0.56,0.22,d*0.68,false,trimMat,true);
+
+      // Escada reta de 10 degraus alinhada do fundo (-Z local) até o 2º andar (+Z local)
+      const steps=10;
+      const stepRise=floor2Y/steps;
+      const stepDepth=0.42;
+      const startZ=-d*0.36;
+      const stairX=w*0.24;
+      for(let s=0;s<steps;s++){
+        const curTop=(s+1)*stepRise;
+        const stepZ=startZ+s*stepDepth;
+        placeWall(stairX,curTop/2,stepZ,1.45,curTop,stepDepth,false,trimMat,true);
       }
-      placeWall(0,3.8,-d*0.22,w*0.92,0.22,d*0.48,false,trimMat);
+
+      const pTop=toWorld(-w*0.22,-d*0.15);
+      addPickupItem(pTop.wx,floor2Y,pTop.wz,Math.random()<0.5?"med":"ammo");
     }
 
     const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*0.76,1.9,4),roofMat);
@@ -345,13 +393,15 @@ window.onerror=function(msg,url,line){
       placeWall(0,2.8,d/2+0.8,w*0.86,0.15,1.4,false,awningMat);
       placeWall(-1.8,0.55,-d*0.2,3.4,1.1,0.95,true,trimMat);
       placeWall(2.1,0.85,-d*0.25,1.2,1.7,1.0,true,trimMat);
+      const pShop=toWorld(0,-d*0.1);
+      addPickupItem(pShop.wx,0,pShop.wz,shopLabel.includes("FARMÁCIA")?"med":"ammo");
     }else{
       placeWall(1.7,0.45,-d*0.2,2.4,0.9,1.0,true,trimMat);
       placeWall(-2.0,0.45,d*0.15,1.5,0.9,0.9,true,trimMat);
     }
 
     const ivy=new THREE.Mesh(new THREE.DodecahedronGeometry(1.4,1),vineMat);
-    ivy.position.set(cx+(-w/2+0.5)*Math.cos(rotY)+(d/2+0.4)*Math.sin(rotY),1.05,cz-(-w/2+0.5)*Math.sin(rotY)+(d/2+0.4)*Math.cos(rotY));
+    ivy.position.set(cx+(-w/2+0.5)*cos+(d/2+0.4)*sin,1.05,cz-(-w/2+0.5)*sin+(d/2+0.4)*cos);
     ivy.castShadow=true;scene.add(ivy);
   }
 
@@ -369,7 +419,7 @@ window.onerror=function(msg,url,line){
     });
     car.position.set(x,0,z);car.rotation.y=rotY;scene.add(car);
     const cos=Math.abs(Math.cos(rotY)),sin=Math.abs(Math.sin(rotY));
-    addCollider(x,z,2.1*cos+4.2*sin,2.1*sin+4.2*cos);
+    addCollider(x,z,2.1*cos+4.2*sin,2.1*sin+4.2*cos,0,2.2);
   }
 
   function addStreetLamp(x,z,rotY=0){
@@ -381,7 +431,7 @@ window.onerror=function(msg,url,line){
     const bulb=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.12,0.22),new THREE.MeshStandardMaterial({color:0xfde68a,emissive:0xd97706,emissiveIntensity:0.4}));
     bulb.position.set(0.92,4.88,0);g.add(bulb);
     g.position.set(x,0,z);g.rotation.y=rotY;scene.add(g);
-    addCollider(x,z,0.45,0.45);
+    addCollider(x,z,0.45,0.45,0,5);
   }
 
   function addTrafficLight(x,z,rotY=0){
@@ -395,7 +445,7 @@ window.onerror=function(msg,url,line){
       l.position.set(0,4.45-i*0.25,0.26);g.add(l);
     });
     g.position.set(x,0,z);g.rotation.y=rotY;scene.add(g);
-    addCollider(x,z,0.45,0.45);
+    addCollider(x,z,0.45,0.45,0,4.8);
   }
 
   function addBench(x,z,rotY=0){
@@ -403,17 +453,17 @@ window.onerror=function(msg,url,line){
     const seat=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.12,0.55),trimMat);seat.position.y=0.48;g.add(seat);
     const back=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.48,0.1),trimMat);back.position.set(0,0.75,-0.22);g.add(back);
     g.position.set(x,0,z);g.rotation.y=rotY;scene.add(g);
-    addCollider(x,z,1.8,0.65);
+    addCollider(x,z,1.8,0.65,0,1.2);
   }
   function addDumpster(x,z,rotY=0){
     const m=new THREE.Mesh(new THREE.BoxGeometry(2.1,1.3,1.25),new THREE.MeshStandardMaterial({color:0x2d4a36,roughness:0.86}));
     m.position.set(x,0.65,z);m.rotation.y=rotY;m.castShadow=true;scene.add(m);
-    addCollider(x,z,2.1,1.3);
+    addCollider(x,z,2.1,1.3,0,1.4);
   }
   function addHydrant(x,z){
     const h=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.17,0.72,8),new THREE.MeshStandardMaterial({color:0x991b1b,roughness:0.75}));
     h.position.set(x,0.36,z);h.castShadow=true;scene.add(h);
-    addCollider(x,z,0.4,0.4);
+    addCollider(x,z,0.4,0.4,0,0.9);
   }
 
   addWallSeg(0,3,-CITY_HALF,CITY_HALF*2,6,2,mossBushMat,true);
@@ -455,7 +505,6 @@ window.onerror=function(msg,url,line){
   addBranchedTree(-9,-9,1.2);addBranchedTree(9,-9,1.1);addBranchedTree(-9,9,1.15);addBranchedTree(9,9,1.25);
   addBranchedTree(-26,-38,1.2);addBranchedTree(26,-38,1.1);addBranchedTree(-26,38,1.15);addBranchedTree(26,38,1.2);
 
-  // Traços faciais (+Z local = frente da face)
   function addFaceFeatures(parent, opts){
     const {
       eyeY=0.15,eyeSpread=0.062,eyeZ=0.148,
@@ -482,7 +531,6 @@ window.onerror=function(msg,url,line){
     mouth.position.set(0,mouthY,eyeZ);parent.add(mouth);
   }
 
-  // Personagem em 3ª pessoa: frente aponta para -Z, costas/coque para +Z
   const playerGroup=new THREE.Group();
   const greyShirtMat=new THREE.MeshStandardMaterial({color:0x7c8280,roughness:0.84});
   const skinMat=new THREE.MeshStandardMaterial({color:0xe3bc9f,roughness:0.66});
@@ -503,7 +551,6 @@ window.onerror=function(msg,url,line){
   const headPivot=new THREE.Group();
   headPivot.position.set(0,1.68,0);
 
-  // headOrient com rotação Math.PI: +Z local vira -Z no mundo (frente da personagem)
   const headOrient=new THREE.Group();
   headOrient.rotation.y=Math.PI;
 
@@ -522,7 +569,6 @@ window.onerror=function(msg,url,line){
   bangL.position.set(-0.085,0.21,0.135);bangL.rotation.z=-0.22;headOrient.add(bangL);
   const bangR=new THREE.Mesh(new THREE.BoxGeometry(0.055,0.09,0.07),hairMat);
   bangR.position.set(0.085,0.21,0.135);bangR.rotation.z=0.22;headOrient.add(bangR);
-  // Coque fica em -Z do headOrient => +Z no mundo (atrás da cabeça)
   const bun=new THREE.Mesh(new THREE.SphereGeometry(0.085,8,8),hairMat);
   bun.position.set(0,0.14,-0.175);headOrient.add(bun);
 
@@ -531,6 +577,14 @@ window.onerror=function(msg,url,line){
 
   const pack=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.52,0.18),packMat);
   pack.position.set(0,1.28,0.22);pack.castShadow=true;playerGroup.add(pack);
+
+  // Lanterna acoplada à mochila/ombro (tecla L)
+  const flashlight=new THREE.SpotLight(0xfff1c9,0,28,Math.PI/5,0.45,1.2);
+  flashlight.position.set(0.2,1.52,-0.1);
+  const flashTarget=new THREE.Object3D();
+  flashTarget.position.set(0.2,1.1,-10);
+  playerGroup.add(flashlight,flashTarget);
+  flashlight.target=flashTarget;
 
   function makeLeg(xPos){
     const pivot=new THREE.Group();pivot.position.set(xPos,0.78,0);
@@ -560,7 +614,6 @@ window.onerror=function(msg,url,line){
   const woodStockMat=new THREE.MeshStandardMaterial({color:0x5b3a24,roughness:0.78});
   const bladeMat=new THREE.MeshStandardMaterial({color:0xcbd5e1,metalness:0.85,roughness:0.22});
 
-  // Armas apontando para -Z (frente da personagem)
   const pistolGroup=new THREE.Group();
   const pSlide=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.065,0.24),gunMat);pSlide.position.set(0,0.02,-0.1);
   const pGrip=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.1,0.06),gunMat);pGrip.position.set(0,-0.04,0);pGrip.rotation.x=-0.2;
@@ -587,7 +640,7 @@ window.onerror=function(msg,url,line){
   scene.add(playerGroup);
 
   let infected=[],tracers=[];
-  let hp=100,reloading=false,playing=false,roundOver=false,aiming=false,stealth=false,listenMode=false;
+  let hp=100,medkits=1,flashlightOn=false,reloading=false,playing=false,roundOver=false,aiming=false,stealth=false,listenMode=false;
   let weaponIdx=0;
   const weapons=[
     {name:"PISTOLA",ammo:12,maxAmmo:12,reserve:36,dmg:45,cd:210,range:48},
@@ -612,6 +665,11 @@ window.onerror=function(msg,url,line){
   function showBanner(msg,ms=1400){
     banner.innerHTML=msg;banner.style.display="block";
     setTimeout(()=>banner.style.display="none",ms);
+  }
+
+  function syncHudCounters(){
+    medCount.textContent=medkits;
+    hpVal.textContent=hp;
   }
 
   function syncWeaponUI(){
@@ -717,11 +775,10 @@ window.onerror=function(msg,url,line){
   function resetEncounter(msg){
     infected.forEach(i=>scene.remove(i.mesh));infected=[];
     tracers.forEach(t=>scene.remove(t.line));tracers=[];
-    hp=100;reloading=false;roundOver=false;aiming=false;stealth=false;
+    hp=100;medkits=1;reloading=false;roundOver=false;aiming=false;stealth=false;
     weapons[0].ammo=12;weapons[0].reserve=36;
     weapons[1].ammo=5;weapons[1].reserve=15;
-    weaponIdx=0;syncWeaponUI();
-    hpVal.textContent=hp;
+    weaponIdx=0;syncWeaponUI();syncHudCounters();
     px=0;pz=44;py=0;yaw=0;pitch=0.14;
     const spawns=[
       ["runner",-18,-20],["runner",18,-20],["runner",-34,-12],["runner",34,-14],["runner",0,-34],
@@ -732,12 +789,54 @@ window.onerror=function(msg,url,line){
     if(msg)showBanner(msg,1200);
   }
 
-  function canOccupy(x,z,r=0.52){
+  function getFloorAt(x,z,curY){
+    let bestY=0;
+    for(let i=0;i<walkSurfaces.length;i++){
+      const s=walkSurfaces[i];
+      if(x>=s.minX&&x<=s.maxX&&z>=s.minZ&&z<=s.maxZ){
+        // Permite subir degraus ou piso superior se a altura atual estiver próxima/abaixo com margem de subida
+        if(s.topY<=curY+0.65 && s.topY>bestY){
+          bestY=s.topY;
+        }
+      }
+    }
+    return bestY;
+  }
+
+  function canOccupy(x,z,curY=0,r=0.48){
     for(let i=0;i<colliders.length;i++){
       const b=colliders[i];
+      if(curY+1.65<=b.minY || curY+0.15>=b.maxY)continue;
       if(x+r>b.minX&&x-r<b.maxX&&z+r>b.minZ&&z-r<b.maxZ)return false;
     }
     return true;
+  }
+
+  function tryPickup(){
+    for(let i=0;i<pickups.length;i++){
+      const p=pickups[i];
+      if(p.collected)continue;
+      if(Math.hypot(px-p.x,pz-p.z)<2.1 && Math.abs(py-p.y)<1.4){
+        p.collected=true;scene.remove(p.mesh);
+        if(p.type==="med"){
+          medkits++;syncHudCounters();
+          showBanner("KIT MÉDICO COLETADO (+1)",1000);
+        }else{
+          weapons[0].reserve+=12;weapons[1].reserve+=5;syncWeaponUI();
+          showBanner("MUNIÇÃO COLETADA",1000);
+        }
+        sfx(520,0.12,"sine",0.15);
+        return;
+      }
+    }
+  }
+
+  function useMedkit(){
+    if(medkits<=0||hp>=100)return;
+    medkits--;hp=Math.min(100,hp+45);
+    syncHudCounters();
+    sfx(440,0.18,"sine",0.16);
+    showBanner("CURA APLICADA (+45 HP)",1000);
   }
 
   function reload(){
@@ -763,8 +862,8 @@ window.onerror=function(msg,url,line){
     inf.hp-=dmg;inf.alerted=true;inf.stunT=stun;
     const ang=Math.atan2(inf.x-px,inf.z-pz);
     const nx=inf.x+Math.sin(ang)*knockback,nz=inf.z+Math.cos(ang)*knockback;
-    if(canOccupy(nx,inf.z))inf.x=nx;
-    if(canOccupy(inf.x,nz))inf.z=nz;
+    if(canOccupy(nx,inf.z,0))inf.x=nx;
+    if(canOccupy(inf.x,nz,0))inf.z=nz;
     sfx(390,0.07,"triangle",0.16);
     if(inf.hp<=0){
       inf.alive=false;scene.remove(inf.mesh);updateInfectedCount();
@@ -792,7 +891,7 @@ window.onerror=function(msg,url,line){
       sfx(290,0.12,"sawtooth",0.18);
       const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
       const lungeX=px+fx*0.55,lungeZ=pz+fz*0.55;
-      if(canOccupy(lungeX,lungeZ)){px=lungeX;pz=lungeZ;}
+      if(canOccupy(lungeX,lungeZ,py)){px=lungeX;pz=lungeZ;}
 
       infected.forEach(inf=>{
         if(!inf.alive)return;
@@ -877,6 +976,9 @@ window.onerror=function(msg,url,line){
     if(k==="1")selectWeapon(0);
     if(k==="2")selectWeapon(1);
     if(k==="3")selectWeapon(2);
+    if(k==="e"&&playing)tryPickup();
+    if(k==="h"&&playing)useMedkit();
+    if(k==="l"&&playing){flashlightOn=!flashlightOn;flashlight.intensity=flashlightOn?2.4:0;}
     if(k==="c"||k==="control")stealth=true;
     if(k==="x")aiming=true;
     if(k==="q"){listenMode=!listenMode;listenTag.style.display=listenMode?"block":"none";}
@@ -919,8 +1021,26 @@ window.onerror=function(msg,url,line){
         walkPhase+=dt*(stealth?6:11);
       }
 
-      if(canOccupy(px+mx,pz))px+=mx;
-      if(canOccupy(px,pz+mz))pz+=mz;
+      if(canOccupy(px+mx,pz,py))px+=mx;
+      if(canOccupy(px,pz+mz,py))pz+=mz;
+
+      const targetFloorY=getFloorAt(px,pz,py);
+      py+=(targetFloorY-py)*Math.min(1,dt*14);
+
+      // Dica de coleta próxima
+      let nearItem=null;
+      for(let i=0;i<pickups.length;i++){
+        const p=pickups[i];
+        if(!p.collected && Math.hypot(px-p.x,pz-p.z)<2.1 && Math.abs(py-p.y)<1.4){
+          nearItem=p;break;
+        }
+      }
+      if(nearItem){
+        promptTag.style.display="block";
+        promptTag.textContent=nearItem.type==="med"?"Pressione [E] para coletar Kit Médico":"Pressione [E] para coletar Munição";
+      }else{
+        promptTag.style.display="none";
+      }
 
       if(meleeSwing>0)meleeSwing=Math.max(0,meleeSwing-dt*5.5);
 
@@ -931,7 +1051,6 @@ window.onerror=function(msg,url,line){
       legL.rotation.x=Math.sin(walkPhase)*0.55;
       legR.rotation.x=-Math.sin(walkPhase)*0.55;
 
-      // Braços erguidos apontando para -Z (frente da personagem)
       if(meleeSwing>0){
         armR.pivot.rotation.x=-1.65+meleeSwing*1.15;
         armR.pivot.rotation.y=-0.35;
@@ -952,13 +1071,12 @@ window.onerror=function(msg,url,line){
       camera.fov+=((aiming?46:64)-camera.fov)*Math.min(1,dt*12);
       camera.updateProjectionMatrix();
 
-      // Câmera em 3ª pessoa com recuo seguro se houver parede atrás
       let camDist=aiming?2.4:4.5;
       const sideOffset=aiming?0.85:0.45;
       while(camDist>1.1){
         const testX=px - fx*camDist + rx*sideOffset;
         const testZ=pz - fz*camDist + rz*sideOffset;
-        if(canOccupy(testX,testZ,0.25))break;
+        if(canOccupy(testX,testZ,py,0.25))break;
         camDist-=0.4;
       }
       const targetCamX=px - fx*camDist + rx*sideOffset;
@@ -997,8 +1115,8 @@ window.onerror=function(msg,url,line){
         }
 
         const nx=inf.x+moveDx*spd*dt,nz=inf.z+moveDz*spd*dt;
-        if(canOccupy(nx,inf.z))inf.x=nx; else inf.dir+=1.35;
-        if(canOccupy(inf.x,nz))inf.z=nz; else inf.dir+=1.35;
+        if(canOccupy(nx,inf.z,0))inf.x=nx; else inf.dir+=1.35;
+        if(canOccupy(inf.x,nz,0))inf.z=nz; else inf.dir+=1.35;
 
         inf.phase+=dt*(inf.alerted?13:7);
         inf.legL.rotation.x=Math.sin(inf.phase)*0.6;
@@ -1006,14 +1124,13 @@ window.onerror=function(msg,url,line){
         inf.armL.rotation.x=-0.55+Math.sin(inf.phase)*0.35;
         inf.armR.rotation.x=-0.55-Math.sin(inf.phase)*0.35;
         inf.mesh.position.set(inf.x,0,inf.z);
-        // Frente do infectado é -Z local: Math.atan2(-moveDx, -moveDz) alinha -Z ao vetor (moveDx, moveDz)
         inf.mesh.rotation.y=Math.atan2(-moveDx,-moveDz);
 
         inf.atkCd-=dt;
         if(dist<1.55&&inf.atkCd<=0){
           inf.atkCd=1.0;
           hp=Math.max(0,hp-(inf.kind==="clicker"?35:18));
-          hpVal.textContent=hp;
+          syncHudCounters();
           dmgTint.style.opacity=1;setTimeout(()=>dmgTint.style.opacity=0,140);
           sfx(150,0.18,"sawtooth",0.2);
           if(hp<=0){
